@@ -1,5 +1,4 @@
-
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -38,6 +37,11 @@ export default function ContentPage() {
     const content = contents.find((item) => item.id === contentId);
 
     const previousTab = location.state?.fromTab || "Guia de conteúdos";
+
+    useEffect(() => {
+        setCaptionMode(content?.ccUrl ? "cc" : null);
+        setShowCaptionMenu(false);
+    }, [contentId]);
 
     function goBackToCatalog() {
         navigate("/tv3", {
@@ -151,7 +155,10 @@ export default function ContentPage() {
                 borderRadius: "17px",
             }}
             >
-            <video
+            
+            {content.videoUrl ? (
+            <>
+                <video
                 ref={videoRef}
                 className="content-video"
                 controls
@@ -159,30 +166,53 @@ export default function ContentPage() {
                 playsInline
                 aria-label={`Vídeo de ${content.title}`}
                 style={{
-                width: "100%",
-                height: "100%",
-                display: "block",
-                objectFit: "contain",
+                    width: "100%",
+                    height: "100%",
+                    display: "block",
+                    objectFit: "contain",
                 }}
-            >
-                <source
-                src="/videos/scooby-doo.mp4"
-                type="video/mp4"
-                />
+                >
+                <source src={content.videoUrl} type="video/mp4" />
 
                 Seu navegador não suporta a reprodução de vídeos.
-            </video>
+                </video>
 
-            <IMSCRenderer
-                captionUrl={captionMode === "cc" ? "/captions/CCScoobyDoo.ttml" : null}
-                videoRef={videoRef}
-            />
-            {captionMode === "cwi" && (
-                <CWIRenderer
-                    captionUrl="/captions/CWIScoobyDoo.json"
+                {captionMode === "cc" && content.ccUrl && (
+                <IMSCRenderer
+                    captionUrl={content.ccUrl}
                     videoRef={videoRef}
                 />
+                )}
+
+                {captionMode === "cwi" && content.cwiUrl && (
+                <CWIRenderer
+                    captionUrl={content.cwiUrl}
+                    videoRef={videoRef}
+                />
+                )}
+            </>
+            ) : (
+            <div
+                className="content-video-unavailable"
+                style={{
+                width: "100%",
+                height: "100%",
+                minHeight: "300px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "30px",
+                color: "white",
+                background: "#111",
+                textAlign: "center",
+                }}
+            >
+                <p>
+                O vídeo deste conteúdo ainda não está disponível.
+                </p>
+            </div>
             )}
+
             <div className="caption-menu-container">
                 {showCaptionMenu && (
                     <div className="caption-menu">
@@ -190,18 +220,19 @@ export default function ContentPage() {
 
                     <button
                         type="button"
+                        disabled={!content.ccUrl}
                         className={
                         captionMode === "cc" ? "caption-option selected" : "caption-option"
                         }
                         onClick={() => selectCaptionMode("cc")}
                     >
                         <span>Português [CC]</span>
-
                         {captionMode === "cc" && <Check size={17} />}
                     </button>
 
                     <button
                         type="button"
+                        disabled={!content.cwiUrl}
                         className={
                         captionMode === "cwi" ? "caption-option selected" : "caption-option"
                         }

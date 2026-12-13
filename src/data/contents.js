@@ -1,8 +1,10 @@
-
 export const contents = [
   {
     id: "scooby-doo",
     title: "Scooby-Doo",
+    videoUrl: "/videos/scooby-doo.mp4",
+    ccUrl: "/captions/CCScoobyDoo.ttml",
+    cwiUrl: "/captions/CWIScoobyDoo.json",
     description: "Uma aventura cheia de mistérios para toda a família.",
     category: "Animação",
     color: "poster-purple",
