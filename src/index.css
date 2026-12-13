@@ -861,6 +861,76 @@ input:focus-visible {
   align-items: stretch;
 }
 
+.guide-content-section {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  margin-top: 42px;
+}
+
+.guide-channel-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+}
+
+.guide-channel {
+  width: 145px;
+  height: 145px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 2px solid rgba(255,255,255,.25);
+  border-radius: 50%;
+  color: white;
+  text-align: center;
+}
+
+.guide-channel strong {
+  font-size: 31px;
+}
+
+.guide-channel span {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.guide-content-carousel {
+  min-width: 0;
+}
+
+.guide-content-grid {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  padding: 10px 0 15px;
+  scrollbar-width: none;
+}
+
+.guide-content-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.guide-content-card {
+  position: relative;
+  flex: 0 0 clamp(205px, 19vw, 250px);
+  min-height: 210px;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: 16px;
+  border: 2px solid transparent;
+  border-radius: 15px;
+  color: white;
+  text-align: left;
+}
+
 .tv3-content-card {
   position: relative;
   flex: 0 0 clamp(220px, 21vw, 285px);

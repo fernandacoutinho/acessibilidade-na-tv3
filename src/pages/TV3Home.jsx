@@ -33,6 +33,95 @@ const placeholderContents = [
   { id: "tv3-placeholder-4", title: "Sem conteúdo no momento", symbol: "+", category: "Em breve", description: "Novo conteúdo será disponibilizado em breve.", color: "poster-placeholder" },
 ];
 
+function GuideChannelRow({ channel, items }) {
+  const navigate = useNavigate();
+  const carouselRef = useRef(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [hasPrevious, setHasPrevious] = useState(false);
+
+  useEffect(() => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+
+    function updateCues() {
+      setHasMore(
+        carousel.scrollLeft + carousel.clientWidth < carousel.scrollWidth - 1
+      );
+      setHasPrevious(carousel.scrollLeft > 1);
+    }
+
+    updateCues();
+    carousel.addEventListener("scroll", updateCues);
+    window.addEventListener("resize", updateCues);
+
+    return () => {
+      carousel.removeEventListener("scroll", updateCues);
+      window.removeEventListener("resize", updateCues);
+    };
+  }, []);
+
+  function scroll(direction) {
+    carouselRef.current?.scrollBy({
+      left: carouselRef.current.clientWidth * 0.75 * direction,
+      behavior: "smooth",
+    });
+  }
+
+  return (
+    <div className="guide-channel-row">
+      <div className={`guide-channel ${channel.color}`}>
+        <strong>{channel.logo}</strong>
+        <span>{channel.name}</span>
+      </div>
+
+      <div className="tv3-carousel guide-content-carousel">
+        <div className="guide-content-grid" ref={carouselRef}>
+          {items.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`content-card guide-content-card ${item.color}`}
+              onClick={() => item.videoUrl && navigate(`/conteudo/${item.id}`)}
+            >
+              <span className="poster-symbol">{item.symbol}</span>
+              <span className="poster-category">{item.category}</span>
+              <span className="poster-title">{item.title}</span>
+              <span className="poster-description">{item.description}</span>
+              {item.videoUrl && (
+                <span className="poster-play">
+                  <Play size={15} fill="currentColor" />
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {hasPrevious && (
+          <button
+            type="button"
+            className="tv3-carousel-cue tv3-carousel-cue-previous"
+            onClick={() => scroll(-1)}
+            aria-label={`Ver conteúdos anteriores de ${channel.name}`}
+          >
+            <ChevronLeft size={27} />
+          </button>
+        )}
+
+        {hasMore && (
+          <button
+            type="button"
+            className="tv3-carousel-cue tv3-carousel-cue-next"
+            onClick={() => scroll(1)}
+            aria-label={`Ver mais conteúdos de ${channel.name}`}
+          >
+            <ChevronRight size={27} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function TV3Home() {
   const navigate = useNavigate();
   const goBack = useCallback(() => navigate("/"), [navigate]);
@@ -218,6 +307,23 @@ export default function TV3Home() {
         </section>
       )}
 
+      {activeTab === "Guia de conteúdos" ? (
+        <section className="guide-content-section">
+          {channels.slice(0, 3).map((channel) => (
+            <GuideChannelRow
+              key={channel.name}
+              channel={channel}
+              items={[
+                ...visibleContents,
+                ...placeholderContents,
+              ].map((item, itemIndex) => ({
+                ...item,
+                id: `${channel.name}-${item.id}-${itemIndex}`,
+              }))}
+            />
+          ))}
+        </section>
+      ) : (
       <section className="content-section">
         <div className="section-heading">
           <h2>
@@ -272,6 +378,7 @@ export default function TV3Home() {
           )}
         </div>
       </section>
+      )}
 
       {notice && (
         <div className="notice" role="status">
