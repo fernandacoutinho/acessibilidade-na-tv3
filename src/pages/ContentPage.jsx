@@ -5,7 +5,6 @@ import {
   Check,
   ChevronRight,
   Play,
-  Radio,
   UserRound,
 } from "lucide-react";
 
@@ -42,6 +41,16 @@ export default function ContentPage() {
         setCaptionMode(content?.ccUrl ? "cc" : null);
         setShowCaptionMenu(false);
     }, [contentId]);
+
+    useEffect(() => {
+        const video = videoRef.current;
+        if (!video || !content?.videoUrl) return;
+
+        video.volume = 0.1;
+        video.play().catch(() => {
+            setNotice("Não foi possível iniciar a reprodução automática.");
+        });
+    }, [contentId, content?.videoUrl]);
 
     const goBackToCatalog = useCallback(() => {
         navigate("/tv3", {
@@ -88,14 +97,9 @@ export default function ContentPage() {
     return (
         <main className="tv3-screen content-page">
         <header className="tv3-header content-page-header">
-            <div className="brand">
-            <span className="brand-symbol">
-                <Radio size={24} />
-            </span>
-
-            <span>
-                TV3<span className="brand-plus">+</span>
-            </span>
+            <div className="content-channel-brand">
+            <span className="content-channel-logo">G</span>
+            <span>{content.channel || "Globo"}</span>
             </div>
 
             <nav className="tv3-navigation" aria-label="Navegação principal">
@@ -146,7 +150,8 @@ export default function ContentPage() {
                 <video
                 ref={videoRef}
                 className="content-video"
-                controls
+                autoPlay
+                muted
                 preload="metadata"
                 playsInline
                 aria-label={`Vídeo de ${content.title}`}

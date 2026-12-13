@@ -1803,7 +1803,30 @@ input:focus-visible {
 }
 
 .content-page-header {
-  margin-bottom: 34px;
+  margin-bottom: 18px;
+}
+
+.content-channel-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: white;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.content-channel-logo {
+  width: 74px;
+  height: 74px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: white;
+  background: linear-gradient(145deg, #1983fc, #1644ad);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .content-detail-layout {
@@ -1811,11 +1834,16 @@ input:focus-visible {
   grid-template-columns: minmax(0, 2.1fr) minmax(260px, 0.75fr);
   align-items: start;
   gap: 30px;
-  padding-top: 12px;
+  padding-top: 0;
 }
 
 .content-player-column {
   min-width: 0;
+  min-height: 0;
+}
+
+.content-video {
+  max-height: calc(100vh - 145px);
 }
 
 .content-player-placeholder {

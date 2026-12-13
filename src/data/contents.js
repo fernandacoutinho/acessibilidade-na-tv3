@@ -9,7 +9,7 @@ export const contents = [
     category: "Animação",
     color: "poster-purple",
     symbol: "S",
-    channel: "SBT",
+    channel: "Globo",
     episode: "Episódio 14",
     synopsis:
       "A turma do Scooby-Doo investiga um acidente misterioso nas montanhas.",
@@ -23,6 +23,7 @@ export const contents = [
     category: "Novela",
     color: "poster-pink",
     symbol: "♪",
+    channel: "Globo",
   },
   {
     id: "o-show-da-luna",
@@ -31,6 +32,7 @@ export const contents = [
     category: "Infantil",
     color: "poster-blue",
     symbol: "L",
+    channel: "Globo",
   },
   {
     id: "peixonauta",
@@ -39,5 +41,6 @@ export const contents = [
     category: "Infantil",
     color: "poster-green",
     symbol: "P",
+    channel: "Globo",
   },
 ];
