@@ -4,7 +4,6 @@ import {useNavigate} from "react-router-dom";
 import {
     UserRound, 
     Plus, 
-    Check, 
     X
 } from "lucide-react";
 import { useBackShortcut } from "../hooks/useBackShortcut";
@@ -190,88 +189,63 @@ export default function Profiles() {
 
     return (
         <main className="profiles-screen">
-        <header className="profiles-header">
-            <div className="brand">
-            <span className="brand-symbol">
-                <UserRound size={24} />
-            </span>
-
-            <span>
-                TV3<span className="brand-plus">+</span>
-            </span>
-            </div>
-        </header>
-
         <section
             className="profiles-content"
             onKeyDown={handleSpatialNavigation}
         >
-            <span className="eyebrow">
-            SUA EXPERIÊNCIA, SEU PERFIL
-            </span>
+            <div className="profiles-main">
+                <h1>Perfis disponíveis</h1>
 
-            <h1>Quem está assistindo?</h1>
-
-            <p>
-            Selecione seu perfil para acessar suas preferências
-            e conteúdos personalizados.
-            </p>
-
-            <div className="profiles-grid">
-            {profiles.map((profile) => (
-                <article
-                key={profile.id}
-                ref={
-                    activeId === profile.id
-                    ? activeProfileRef
-                    : null
-                }
-                role="button"
-                tabIndex={0}
-                data-profile-nav
-                aria-pressed={activeId === profile.id}
-                aria-label={`Selecionar perfil ${profile.name}`}
-                className={`profile-card ${
-                    activeId === profile.id ? "profile-active" : ""
-                }`}
-                onClick={() => selectProfile(profile)}
-                onKeyDown={(event) => {
-                    if (
-                    event.key === "Enter" ||
-                    event.key === " "
-                    ) {
-                    event.preventDefault();
-                    selectProfile(profile);
+                <div className="profiles-grid">
+                {profiles.map((profile) => (
+                    <button
+                    key={profile.id}
+                    type="button"
+                    ref={
+                        activeId === profile.id
+                        ? activeProfileRef
+                        : null
                     }
-                }}
+                    role="button"
+                    tabIndex={0}
+                    data-profile-nav
+                    aria-pressed={activeId === profile.id}
+                    aria-label={`Selecionar perfil ${profile.name}`}
+                    className={`profile-card ${
+                        activeId === profile.id ? "profile-active" : ""
+                    }`}
+                    onClick={() => selectProfile(profile)}
+                    onKeyDown={(event) => {
+                        if (
+                        event.key === "Enter" ||
+                        event.key === " "
+                        ) {
+                        event.preventDefault();
+                        selectProfile(profile);
+                        }
+                    }}
+                    >
+                    <div className="profile-avatar">
+                        <UserRound size={72} strokeWidth={1.8} />
+                    </div>
+
+                    <h3>{profile.name}</h3>
+                    </button>
+                ))}
+
+                <button
+                    type="button"
+                    data-profile-nav
+                    className="add-profile-card"
+                    onClick={() => setShowForm(true)}
                 >
-                <div className="profile-avatar">
-                    <UserRound size={42} />
-                </div>
-
-                <h3>{profile.name}</h3>
-
-                {activeId === profile.id && (
-                    <span className="active-profile-label">
-                    <Check size={13} />
-                    Perfil atual
+                    <span className="add-profile-icon">
+                    <Plus size={44} strokeWidth={2.5} />
                     </span>
-                )}
-                </article>
-            ))}
 
-            <button
-                type="button"
-                data-profile-nav
-                className="add-profile-card"
-                onClick={() => setShowForm(true)}
-            >
-                <span className="add-profile-icon">
-                <Plus size={35} />
-                </span>
-
-                <strong>Adicionar perfil</strong>
-            </button>
+                    <strong>Adicionar perfil</strong>
+                </button>
+                </div>
             </div>
 
             <div className="profile-edit-bottom">
