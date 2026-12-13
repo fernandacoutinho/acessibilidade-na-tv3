@@ -1,14 +1,14 @@
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   UserRound,
   Accessibility,
   Settings,
   Film,
-  ArrowLeft,
   Info,
 } from "lucide-react";
+import { useBackShortcut } from "../hooks/useBackShortcut";
 
 import {
   getProfiles,
@@ -18,6 +18,9 @@ import {
 
 export default function ProfileSettings() {
     const navigate = useNavigate();
+    const goBack = useCallback(() => navigate("/perfis"), [navigate]);
+
+    useBackShortcut(goBack);
 
     const [profiles, setProfiles] = useState(() => getProfiles());
 
@@ -90,14 +93,6 @@ export default function ProfileSettings() {
     return (
         <main className="settings-screen">
         <header className="settings-header">
-            <button
-            className="back-button"
-            onClick={() => navigate("/perfis")}
-            aria-label="Voltar aos perfis"
-            >
-            <ArrowLeft size={21} />
-            </button>
-
             <h1>Configurações do perfil</h1>
 
             <button

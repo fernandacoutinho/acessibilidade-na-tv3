@@ -1,13 +1,13 @@
 
-import {useState, useRef, useEffect} from "react";
+import {useState, useRef, useEffect, useCallback} from "react";
 import {useNavigate} from "react-router-dom";
 import {
     UserRound, 
     Plus, 
-    ArrowLeft, 
     Check, 
     X
 } from "lucide-react";
+import { useBackShortcut } from "../hooks/useBackShortcut";
 import {
   getProfiles,
   getActiveProfile,
@@ -18,6 +18,9 @@ import {
 
 export default function Profiles() {
     const navigate = useNavigate();
+    const goBack = useCallback(() => navigate("/"), [navigate]);
+
+    useBackShortcut(goBack);
 
     const [profiles, setProfiles] = useState(() => getProfiles());
 
@@ -188,14 +191,6 @@ export default function Profiles() {
     return (
         <main className="profiles-screen">
         <header className="profiles-header">
-            <button
-            className="back-button"
-            onClick={() => navigate("/")}
-            aria-label="Voltar"
-            >
-            <ArrowLeft size={22} />
-            </button>
-
             <div className="brand">
             <span className="brand-symbol">
                 <UserRound size={24} />

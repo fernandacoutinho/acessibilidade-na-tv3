@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
-  ArrowLeft,
   Captions,
   Check,
   ChevronRight,
@@ -14,6 +13,7 @@ import { getActiveProfile } from "../utils/profileStorage";
 import { contents } from "../data/contents";
 import IMSCRenderer from "../components/IMSCRenderer";
 import CWIRenderer from "../components/CWIRenderer";
+import { useBackShortcut } from "../hooks/useBackShortcut";
 
 const navigationTabs = [
   "Tela inicial",
@@ -43,11 +43,13 @@ export default function ContentPage() {
         setShowCaptionMenu(false);
     }, [contentId]);
 
-    function goBackToCatalog() {
+    const goBackToCatalog = useCallback(() => {
         navigate("/tv3", {
         state: { activeTab: previousTab },
         });
-    }
+    }, [navigate, previousTab]);
+
+    useBackShortcut(goBackToCatalog);
 
     function selectCaptionMode(mode) {
         setCaptionMode((current) =>
@@ -75,18 +77,9 @@ export default function ContentPage() {
     if (!content) {
         return (
         <main className="tv3-screen content-page">
-            <button className="back-button" onClick={goBackToCatalog}>
-            <ArrowLeft size={19} />
-            Voltar ao catálogo
-            </button>
-
             <section className="content-not-found">
             <h1>Conteúdo não encontrado</h1>
             <p>Não foi possível localizar o conteúdo selecionado.</p>
-
-            <button className="primary-button" onClick={goBackToCatalog}>
-                Voltar ao catálogo
-            </button>
             </section>
         </main>
         );
@@ -95,14 +88,6 @@ export default function ContentPage() {
     return (
         <main className="tv3-screen content-page">
         <header className="tv3-header content-page-header">
-            <button
-            className="back-button"
-            onClick={goBackToCatalog}
-            aria-label="Voltar ao catálogo"
-            >
-            <ArrowLeft size={21} />
-            </button>
-
             <div className="brand">
             <span className="brand-symbol">
                 <Radio size={24} />

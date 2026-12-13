@@ -1,16 +1,16 @@
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { contents } from "../data/contents";
 import { getActiveProfile } from "../utils/profileStorage";
 import {
-  ArrowLeft,
   Search,
   UserRound,
   Radio,
   Play,
   ChevronRight,
 } from "lucide-react";
+import { useBackShortcut } from "../hooks/useBackShortcut";
 
 const channels = [
   { name: "Globo", logo: "G", color: "channel-globo" },
@@ -23,6 +23,10 @@ const channels = [
 
 export default function TV3Home() {
   const navigate = useNavigate();
+  const goBack = useCallback(() => navigate("/"), [navigate]);
+
+  useBackShortcut(goBack);
+
   const profile = getActiveProfile();
   const [activeTab, setActiveTab] = useState("Tela inicial");
   const [selectedChannel, setSelectedChannel] = useState("Globo");
@@ -37,14 +41,6 @@ export default function TV3Home() {
   return (
     <main className="tv3-screen">
       <header className="tv3-header">
-        <button
-          className="back-button"
-          onClick={() => navigate("/")}
-          aria-label="Voltar aos aplicativos"
-        >
-          <ArrowLeft size={21} />
-        </button>
-
         <div className="brand">
           <span className="brand-symbol"><Radio size={24} /></span>
           <span>TV3<span className="brand-plus">+</span></span>
