@@ -198,10 +198,12 @@ export default function Home() {
                     aria-label={`Assistir ${item.title}`}
                     >
                     <span className="poster-symbol">{item.symbol}</span>
-                    <span className="poster-category">{item.category}</span>
-                    <span className="poster-title">{item.title}</span>
-                    <span className="poster-description">
-                        {item.description}
+                    <span className="home-content-info">
+                        <span className="poster-category">{item.category}</span>
+                        <span className="poster-title">{item.title}</span>
+                        <span className="poster-description">
+                            {item.description}
+                        </span>
                     </span>
                     </button>
                 ))}

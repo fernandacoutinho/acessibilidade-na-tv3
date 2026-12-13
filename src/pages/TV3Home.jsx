@@ -1,14 +1,15 @@
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { contents } from "../data/contents";
 import { getActiveProfile } from "../utils/profileStorage";
 import {
   Search,
   UserRound,
-  Radio,
+  Menu,
   Play,
   ChevronRight,
+  ChevronLeft,
 } from "lucide-react";
 import { useBackShortcut } from "../hooks/useBackShortcut";
 
@@ -19,6 +20,17 @@ const channels = [
   { name: "TV Cultura", logo: "C", color: "channel-cultura" },
   { name: "Record", logo: "R", color: "channel-record" },
   { name: "Futura", logo: "F", color: "channel-futura" },
+  { name: "Canal+", logo: "C+", color: "channel-generic" },
+  { name: "Canal 8", logo: "8", color: "channel-generic" },
+  { name: "Canal 9", logo: "9", color: "channel-generic" },
+  { name: "Canal 10", logo: "10", color: "channel-generic" },
+];
+
+const placeholderContents = [
+  { id: "tv3-placeholder-1", title: "Sem conteúdo no momento", symbol: "+", category: "Em breve", description: "Novo conteúdo será disponibilizado em breve.", color: "poster-placeholder" },
+  { id: "tv3-placeholder-2", title: "Sem conteúdo no momento", symbol: "+", category: "Em breve", description: "Novo conteúdo será disponibilizado em breve.", color: "poster-placeholder" },
+  { id: "tv3-placeholder-3", title: "Sem conteúdo no momento", symbol: "+", category: "Em breve", description: "Novo conteúdo será disponibilizado em breve.", color: "poster-placeholder" },
+  { id: "tv3-placeholder-4", title: "Sem conteúdo no momento", symbol: "+", category: "Em breve", description: "Novo conteúdo será disponibilizado em breve.", color: "poster-placeholder" },
 ];
 
 export default function TV3Home() {
@@ -33,18 +45,77 @@ export default function TV3Home() {
   const [notice, setNotice] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [hasMoreChannels, setHasMoreChannels] = useState(false);
+  const [hasPreviousChannels, setHasPreviousChannels] = useState(false);
+  const [hasMoreContents, setHasMoreContents] = useState(false);
+  const [hasPreviousContents, setHasPreviousContents] = useState(false);
+  const channelsRef = useRef(null);
+  const contentsRef = useRef(null);
 
   const visibleContents = contents.filter((item) =>
     item.title.toLowerCase().includes(search.toLowerCase())
   );
 
+  useEffect(() => {
+    const carousel = channelsRef.current;
+    if (!carousel) return;
+
+    function updateCues() {
+      setHasMoreChannels(
+        carousel.scrollLeft + carousel.clientWidth < carousel.scrollWidth - 1
+      );
+      setHasPreviousChannels(carousel.scrollLeft > 1);
+    }
+
+    updateCues();
+    carousel.addEventListener("scroll", updateCues);
+    window.addEventListener("resize", updateCues);
+
+    return () => {
+      carousel.removeEventListener("scroll", updateCues);
+      window.removeEventListener("resize", updateCues);
+    };
+  }, [activeTab]);
+
+  useEffect(() => {
+    const carousel = contentsRef.current;
+    if (!carousel) return;
+
+    function updateCues() {
+      setHasMoreContents(
+        carousel.scrollLeft + carousel.clientWidth < carousel.scrollWidth - 1
+      );
+      setHasPreviousContents(carousel.scrollLeft > 1);
+    }
+
+    updateCues();
+    carousel.addEventListener("scroll", updateCues);
+    window.addEventListener("resize", updateCues);
+
+    return () => {
+      carousel.removeEventListener("scroll", updateCues);
+      window.removeEventListener("resize", updateCues);
+    };
+  }, [activeTab, search]);
+
+  function scrollCarousel(ref, direction) {
+    ref.current?.scrollBy({
+      left: ref.current.clientWidth * 0.75 * direction,
+      behavior: "smooth",
+    });
+  }
+
   return (
     <main className="tv3-screen">
       <header className="tv3-header">
-        <div className="brand">
-          <span className="brand-symbol"><Radio size={24} /></span>
-          <span>TV3<span className="brand-plus">+</span></span>
-        </div>
+        <button
+          type="button"
+          className="tv3-menu-button"
+          aria-label="Menu"
+          onClick={() => setNotice("Menu de navegação em desenvolvimento.")}
+        >
+          <Menu size={34} />
+        </button>
 
         <nav className="tv3-navigation">
           {["Tela inicial", "Guia de conteúdos", "Programação completa"].map(
@@ -62,7 +133,7 @@ export default function TV3Home() {
 
         <div className="header-actions">
           <button
-            className="icon-button"
+            className="tv3-search-button"
             aria-label="Pesquisar"
             onClick={() => setSearchOpen(!searchOpen)}
           >
@@ -97,88 +168,110 @@ export default function TV3Home() {
         </div>
       )}
 
-      <section className="tv3-welcome">
-        <span className="eyebrow">BEM-VINDA À TV 3+</span>
-        <h1>
-          {activeTab === "Tela inicial"
-            ? "O que vamos assistir hoje?"
-            : activeTab}
-        </h1>
-        <p>Descubra conteúdos e escolha como deseja assistir.</p>
-      </section>
-
       {activeTab === "Tela inicial" && (
         <section className="channels-section">
           <div className="section-heading">
             <h2>Canais ao vivo</h2>
-            <span className="live-indicator"><span /> AO VIVO</span>
           </div>
 
-          <div className="channels-row">
-            {channels.map((channel) => (
+          <div className="tv3-carousel">
+            <div className="channels-row" ref={channelsRef}>
+              {channels.map((channel) => (
+                <button
+                  key={channel.name}
+                  className={`channel-card ${channel.color} ${
+                    selectedChannel === channel.name ? "channel-selected" : ""
+                  }`}
+                  onClick={() => {
+                    setSelectedChannel(channel.name);
+                    setNotice(`Canal selecionado: ${channel.name}`);
+                  }}
+                >
+                  <strong>{channel.logo}</strong>
+                  <span>{channel.name}</span>
+                </button>
+              ))}
+            </div>
+
+            {hasPreviousChannels && (
               <button
-                key={channel.name}
-                className={`channel-card ${channel.color} ${
-                  selectedChannel === channel.name ? "channel-selected" : ""
-                }`}
-                onClick={() => {
-                  setSelectedChannel(channel.name);
-                  setNotice(`Canal selecionado: ${channel.name}`);
-                }}
+                type="button"
+                className="tv3-carousel-cue tv3-carousel-cue-previous"
+                onClick={() => scrollCarousel(channelsRef, -1)}
+                aria-label="Ver canais anteriores"
               >
-                <strong>{channel.logo}</strong>
-                <span>{channel.name}</span>
+                <ChevronLeft size={27} />
               </button>
-            ))}
+            )}
+
+            {hasMoreChannels && (
+              <button
+                type="button"
+                className="tv3-carousel-cue tv3-carousel-cue-next"
+                onClick={() => scrollCarousel(channelsRef, 1)}
+                aria-label="Ver mais canais"
+              >
+                <ChevronRight size={27} />
+              </button>
+            )}
           </div>
         </section>
       )}
 
       <section className="content-section">
         <div className="section-heading">
-          <div>
-            <span className="eyebrow">
-              {activeTab === "Programação completa"
-                ? "PROGRAMAÇÃO"
-                : "SELECIONADOS PARA VOCÊ"}
-            </span>
-            <h2>
-              {activeTab === "Tela inicial"
-                ? "Seus favoritos esperam por você"
-                : activeTab === "Guia de conteúdos"
-                  ? "Explore os conteúdos"
-                  : "Em destaque na programação"}
-            </h2>
-          </div>
-          <button className="text-button" onClick={() => setNotice("Exibindo todos os conteúdos disponíveis.")}>
-            Ver mais <ChevronRight size={17} />
-          </button>
+          <h2>
+            {activeTab === "Tela inicial"
+              ? "Seus favoritos esperam por você"
+              : activeTab === "Guia de conteúdos"
+                ? "Explore os conteúdos"
+                : "Em destaque na programação"}
+          </h2>
         </div>
 
-        <div className="content-grid">
-          {visibleContents.map((item) => (
+        <div className="tv3-carousel">
+          <div className="content-grid tv3-content-grid" ref={contentsRef}>
+            {[...visibleContents, ...placeholderContents].map((item) => (
+              <button
+                key={item.title}
+                className={`content-card tv3-content-card ${item.color}`}
+                onClick={() => navigate(`/conteudo/${item.id}`)}
+              >
+                <span className="poster-symbol">{item.symbol}</span>
+                <span className="poster-category">{item.category}</span>
+                <span className="poster-title">{item.title}</span>
+                <span className="poster-description">{item.description}</span>
+                <span className="poster-play"><Play size={15} fill="currentColor" /></span>
+              </button>
+            ))}
+            {visibleContents.length === 0 && (
+              <p>Nenhum conteúdo encontrado.</p>
+            )}
+          </div>
+
+          {hasPreviousContents && (
             <button
-              key={item.title}
-              className={`content-card ${item.color}`}
-              onClick={() => navigate(`/conteudo/${item.id}`)}
+              type="button"
+              className="tv3-carousel-cue tv3-carousel-cue-previous"
+              onClick={() => scrollCarousel(contentsRef, -1)}
+              aria-label="Ver conteúdos anteriores"
             >
-              <span className="poster-symbol">{item.symbol}</span>
-              <span className="poster-category">{item.category}</span>
-              <span className="poster-title">{item.title}</span>
-              <span className="poster-description">{item.description}</span>
-              <span className="poster-play"><Play size={15} fill="currentColor" /></span>
+              <ChevronLeft size={27} />
             </button>
-          ))}
-          {visibleContents.length === 0 && (
-            <p>Nenhum conteúdo encontrado.</p>
+          )}
+
+          {hasMoreContents && (
+            <button
+              type="button"
+              className="tv3-carousel-cue tv3-carousel-cue-next"
+              onClick={() => scrollCarousel(contentsRef, 1)}
+              aria-label="Ver mais conteúdos"
+            >
+              <ChevronRight size={27} />
+            </button>
           )}
         </div>
       </section>
-
-      <footer className="tv3-footer">
-        <span>TV 3+ · Uma experiência de televisão para todos.</span>
-        <span>Seu conteúdo, suas escolhas.</span>
-      </footer>
 
       {notice && (
         <div className="notice" role="status">
