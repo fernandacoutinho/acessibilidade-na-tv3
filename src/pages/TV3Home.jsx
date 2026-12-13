@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { contents } from "../data/contents";
 import { getActiveProfile } from "../utils/profileStorage";
 import {
   ArrowLeft,
@@ -18,37 +19,6 @@ const channels = [
   { name: "TV Cultura", logo: "C", color: "channel-cultura" },
   { name: "Record", logo: "R", color: "channel-record" },
   { name: "Futura", logo: "F", color: "channel-futura" },
-];
-
-const contents = [
-  {
-    title: "Scooby-Doo",
-    description: "Uma aventura cheia de mistérios para toda a família.",
-    category: "Animação",
-    color: "poster-purple",
-    symbol: "S",
-  },
-  {
-    title: "Cheias de Charme",
-    description: "Três amigas conquistam o Brasil com sua música.",
-    category: "Novela",
-    color: "poster-pink",
-    symbol: "♪",
-  },
-  {
-    title: "O Show da Luna",
-    description: "Descobertas e curiosidades em grandes aventuras.",
-    category: "Infantil",
-    color: "poster-blue",
-    symbol: "L",
-  },
-  {
-    title: "Peixonauta",
-    description: "Diversão e descobertas no mundo da natureza.",
-    category: "Infantil",
-    color: "poster-green",
-    symbol: "P",
-  },
 ];
 
 export default function TV3Home() {
@@ -194,7 +164,7 @@ export default function TV3Home() {
             <button
               key={item.title}
               className={`content-card ${item.color}`}
-              onClick={() => setNotice(`${item.title} selecionado. O player será implementado em uma próxima etapa.`)}
+              onClick={() => navigate(`/conteudo/${item.id}`)}
             >
               <span className="poster-symbol">{item.symbol}</span>
               <span className="poster-category">{item.category}</span>
