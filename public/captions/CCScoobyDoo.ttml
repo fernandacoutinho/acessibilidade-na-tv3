@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tt xmlns="http://www.w3.org/ns/ttml"
+    xmlns:tts="http://www.w3.org/ns/ttml#styling"
+    xmlns:ttp="http://www.w3.org/ns/ttml#parameter"
+    xmlns:ttm="http://www.w3.org/ns/ttml#metadata"
+    ttp:timeBase="media"
+    xml:lang="pt-BR">
+  <head>
+    <styling>
+      <style xml:id="sdhStyle"
+        tts:fontFamily="Noto Sans, sansSerif"
+        tts:color="#FFFFFF"
+        tts:fontWeight="medium"
+        tts:fontSize="70%"
+        tts:textAlign="center"
+        tts:lineHeight="130%"
+        tts:letterSpacing="0.05c"/>
+    </styling>
+    <layout>
+      <region xml:id="bottomCenter"
+        tts:origin="10% 70%"
+        tts:extent="80% 25%"
+        tts:displayAlign="after"
+        tts:textAlign="center"/>
+    </layout>
+  </head>
+  <body>
+    <div region="bottomCenter" style="sdhStyle">
+      <p begin="00:00:01.000" end="00:00:04.500">
+        <span tts:backgroundColor="#000000">[vinheta de abertura]</span>
+      </p>
+      <p begin="00:00:13.100" end="00:00:16.800">
+        <span tts:backgroundColor="#000000">[Chris Klug]: É, tá ficando o maior breu aqui.<br/>Parece que é o último treino da noite.</span>
+      </p>
+      <p begin="00:00:16.800" end="00:00:18.500">
+        <span tts:backgroundColor="#000000">[Chris Klug]: Quem topa? Gretchen?</span>
+      </p>
+      <p begin="00:00:18.500" end="00:00:23.500">
+        <span tts:backgroundColor="#000000">[Gretchen]: Eu? E ter que aturar o <span tts:fontStyle="italic">blá-blá-blá</span><br/>do campeão olímpico Chris Klug?</span>
+      </p>
+      <p begin="00:00:24.000" end="00:00:26.500">
+        <span tts:backgroundColor="#000000">[Chris Klug]: É, deixa pra lá. Até mais, gente!</span>
+      </p>
+      <p begin="00:00:27.000" end="00:00:30.000">
+        <span tts:backgroundColor="#000000">[música empolgante de <span tts:fontStyle="italic">snowboard</span>]</span>
+      </p>
+      <p begin="00:00:37.500" end="00:00:41.500">
+        <span tts:backgroundColor="#000000">[urro do monstro de neve]</span>
+      </p>
+      <p begin="00:00:43.500" end="00:00:45.000">
+        <span tts:backgroundColor="#000000">[Chris Klug]: Ele é mau!</span>
+      </p>
+      <p begin="00:00:45.500" end="00:00:48.500">
+        <span tts:backgroundColor="#000000">[Chris Klug]: [grito de pavor]</span>
+      </p>
+      <p begin="00:00:50.500" end="00:00:54.800">
+        <span tts:backgroundColor="#000000">♪ <span tts:fontStyle="italic">What's new, Scooby-Doo?</span><br/><span tts:fontStyle="italic">We're coming after you</span> ♪</span>
+      </p>
+      <p begin="00:00:54.800" end="00:00:57.200">
+        <span tts:backgroundColor="#000000">♪ <span tts:fontStyle="italic">You're gonna solve that mystery</span> ♪</span>
+      </p>
+      <p begin="00:00:57.200" end="00:01:00.000">
+        <span tts:backgroundColor="#000000">♪ <span tts:fontStyle="italic">I see you, Scooby-Doo</span><br/><span tts:fontStyle="italic">The trail leads back to you</span> ♪</span>
+      </p>
+      <p begin="00:01:00.000" end="00:01:03.800">
+        <span tts:backgroundColor="#000000">♪ <span tts:fontStyle="italic">What's new, Scooby-Doo?</span> ♪</span>
+      </p>
+      <p begin="00:01:03.800" end="00:01:07.800">
+        <span tts:backgroundColor="#000000">♪ <span tts:fontStyle="italic">Got to follow you</span><br/><span tts:fontStyle="italic">You're gonna solve that mystery</span> ♪</span>
+      </p>
+      <p begin="00:01:08.800" end="00:01:11.200">
+        <span tts:backgroundColor="#000000">♪ <span tts:fontStyle="italic">I see you, Scooby-Doo</span><br/><span tts:fontStyle="italic">We're coming after you</span> ♪</span>
+      </p>
+      <p begin="00:01:11.200" end="00:01:15.000">
+        <span tts:backgroundColor="#000000">♪ <span tts:fontStyle="italic">What's new, Scooby-Doo?</span> ♪</span>
+      </p>
+      <p begin="00:01:15.000" end="00:01:20.000">
+        <span tts:backgroundColor="#000000">♪ <span tts:fontStyle="italic">Don't look back</span><br/><span tts:fontStyle="italic">You'll find another clue</span> ♪</span>
+      </p>
+      <p begin="00:01:21.000" end="00:01:27.500">
+        <span tts:backgroundColor="#000000">♪ <span tts:fontStyle="italic">Scooby Snacks</span><br/><span tts:fontStyle="italic">Will be waiting here for you</span> ♪</span>
+      </p>
+      <p begin="00:01:28.000" end="00:01:31.500">
+        <span tts:backgroundColor="#000000">♪ <span tts:fontStyle="italic">What's new, Scooby-Doo?</span><br/><span tts:fontStyle="italic">We're coming after you</span> ♪</span>
+      </p>
+      <p begin="00:01:31.500" end="00:01:35.000">
+        <span tts:backgroundColor="#000000">♪ <span tts:fontStyle="italic">You're gonna solve that mystery</span> ♪</span>
+      </p>
+      <p begin="00:01:35.000" end="00:01:38.000">
+        <span tts:backgroundColor="#000000">♪ <span tts:fontStyle="italic">What's new, Scooby-Doo?</span> ♪</span>
+      </p>
+      <p begin="00:01:38.000" end="00:01:49.000">
+        <span tts:backgroundColor="#000000">♪ <span tts:fontStyle="italic">Na-na-na-na-na, na-na-na-na-na</span> ♪</span>
+      </p>
+      <p begin="00:01:53.000" end="00:01:56.500">
+        <span tts:backgroundColor="#000000" tts:fontStyle="italic">[locutor]: Não há criatura<br/>como o Homem das Neves.</span>
+      </p>
+      <p begin="00:01:57.000" end="00:02:01.000">
+        <span tts:backgroundColor="#000000">[Salsicha]: Mal posso esperar pra ver os meus heróis<br/>da prancha. Eles vão estar lá!</span>
+      </p>
+      <p begin="00:02:01.200" end="00:02:05.500">
+        <span tts:backgroundColor="#000000">[Salsicha]: E as minhas comidas de inverno favoritas:<br/>chocolate, bolinhos e suco de maçã.</span>
+      </p>
+      <p begin="00:02:05.500" end="00:02:07.500">
+        <span tts:backgroundColor="#000000">[Salsicha]: Tudo muito quentinho.</span>
+      </p>
+      <p begin="00:02:08.000" end="00:02:10.200">
+        <span tts:backgroundColor="#000000" tts:fontStyle="italic">[GPS]: Vire à direita à frente.</span>
+      </p>
+      <p begin="00:02:10.500" end="00:02:13.200">
+        <span tts:backgroundColor="#000000">[Fred]: Direita. Não é, NATLAS?<br/>[Velma]: Acho que na verdade é à esquerda, Fred.</span>
+      </p>
+      <p begin="00:02:13.500" end="00:02:16.000">
+        <span tts:backgroundColor="#000000" tts:fontStyle="italic">[GPS]: Mais uma direita à frente.</span>
+      </p>
+      <p begin="00:02:17.000" end="00:02:19.500">
+        <span tts:backgroundColor="#000000">[Fred]: Não dá, não tem pra onde virar!</span>
+      </p>
+      <p begin="00:02:19.500" end="00:02:22.000">
+        <span tts:backgroundColor="#000000">[Velma]: Acho que o seu navegador teve<br/>um colapso nervoso, Fred.</span>
+      </p>
+      <p begin="00:02:22.000" end="00:02:25.500">
+        <span tts:backgroundColor="#000000">[Fred]: Nem inventa! O NATLAS é um sistema de<br/>posicionamento global de última geração.</span>
+      </p>
+      <p begin="00:02:25.500" end="00:02:29.500">
+        <span tts:backgroundColor="#000000">[Fred]: Ele nos leva a 15 centímetros<br/>do destino programado.</span>
+      </p>
+      <p begin="00:02:29.800" end="00:02:33.800">
+        <span tts:backgroundColor="#000000" tts:fontStyle="italic">[GPS]: Vire à esquerda, entre no fluxo e acelere.<br/>Você acaba de chegar à praia.</span>
+      </p>
+      <p begin="00:02:34.000" end="00:02:36.500">
+        <span tts:backgroundColor="#000000" tts:fontStyle="italic">[GPS]: Aproveite o dia no litoral.</span>
+      </p>
+      <p begin="00:02:36.500" end="00:02:38.500">
+        <span tts:backgroundColor="#000000">[Scooby-Doo]: [risos]</span>
+      </p>
+      <p begin="00:02:40.000" end="00:02:43.000">
+        <span tts:backgroundColor="#000000" tts:fontStyle="italic">[locutor]: Versão brasileira: Cinevideo.</span>
+      </p>
+      <p begin="00:02:44.000" end="00:02:47.000">
+        <span tts:backgroundColor="#000000">[Daphne]: Gente, tá dando na televisão<br/>sobre a competição!</span>
+      </p>
+      <p begin="00:02:47.200" end="00:02:51.500">
+        <span tts:backgroundColor="#000000" tts:fontStyle="italic">[repórter]: E fazendo sua estreia na série de<br/>competições de <span tts:fontStyle="italic">snowboard</span> que leva o seu nome,</span>
+      </p>
+      <p begin="00:02:51.500" end="00:02:56.500">
+        <span tts:backgroundColor="#000000" tts:fontStyle="italic">[repórter]: o bilionário do <span tts:fontStyle="italic">software</span>, Bruce Wilkinson.<br/>Senhor Wilkinson...</span>
+      </p>
+      <p begin="00:03:00.000" end="00:03:03.000">
+        <span tts:backgroundColor="#000000">[Fred]: Ei, parece muito com a Máquina de Mistério!</span>
+      </p>
+      <p begin="00:03:03.000" end="00:03:06.000">
+        <span tts:backgroundColor="#000000">[Velma]: É a Máquina de Mistério!<br/>Olha a pista, Fred!</span>
+      </p>
+      <p begin="00:03:06.500" end="00:03:10.000">
+        <span tts:backgroundColor="#000000">[efeito sonoro de derrapagem na neve]</span>
+      </p>
+      <p begin="00:03:11.000" end="00:03:13.500">
+        <span tts:backgroundColor="#000000">[Scooby-Doo]: [uivo de pavor]</span>
+      </p>
+      <p begin="00:03:14.500" end="00:03:18.000">
+        <span tts:backgroundColor="#000000">[Salsicha]: Puxa, Fred, você é um bom motorista, hein!</span>
+      </p>
+      <p begin="00:03:19.000" end="00:03:22.000">
+        <span tts:backgroundColor="#000000" tts:fontStyle="italic">[placa]: Aberto de <span tts:fontStyle="italic">Snowboard</span> de Wilkinson.</span>
+      </p>
+      <p begin="00:03:26.000" end="00:03:28.200">
+        <span tts:backgroundColor="#000000">[Fred]: Ah, o ar doce das montanhas!</span>
+      </p>
+      <p begin="00:03:28.500" end="00:03:33.200">
+        <span tts:backgroundColor="#000000">[Fred]: Ei, você é Gretchen Miller,<br/>vem ganhando todas as competições europeias!</span>
+      </p>
+      <p begin="00:03:33.200" end="00:03:37.000">
+        <span tts:backgroundColor="#000000">[Gretchen]: Deu sorte! Vai me ver ganhar<br/>aqui também. Tchau, gato!</span>
+      </p>
+      <p begin="00:03:38.000" end="00:03:42.000">
+        <span tts:backgroundColor="#000000" tts:fontStyle="italic">[repórter]: Mas como esses jogos profissionais<br/>serão afetados com a contusão</span>
+      </p>
+      <p begin="00:03:42.000" end="00:03:46.000">
+        <span tts:backgroundColor="#000000" tts:fontStyle="italic">[repórter]: do ganhador do bronze olímpico Chris Klug,<br/>sob misteriosas circunstâncias?</span>
+      </p>
+      <p begin="00:03:46.000" end="00:03:49.000">
+        <span tts:backgroundColor="#000000">[Bruce Wilkinson]: Nancy, com um milhão de dólares em jogo,</span>
+      </p>
+      <p begin="00:03:49.000" end="00:03:52.200">
+        <span tts:backgroundColor="#000000">[Bruce Wilkinson]: não acha que os competidores estão com<br/>muita fome para vencer?</span>
+      </p>
+      <p begin="00:03:52.500" end="00:03:54.000">
+        <span tts:backgroundColor="#000000">[Fred]: Chris Klug contundido?</span>
+      </p>
+      <p begin="00:03:54.000" end="00:03:56.800">
+        <span tts:backgroundColor="#000000">[Velma]: Misteriosas circunstâncias?</span>
+      </p>
+      <p begin="00:03:57.000" end="00:03:59.000">
+        <span tts:backgroundColor="#000000">[Daphne]: Um milhão de dólares?</span>
+      </p>
+      <p begin="00:03:59.000" end="00:04:00.200">
+        <span tts:backgroundColor="#000000">[Scooby-Doo]: Fome?</span>
+      </p>
+      <p begin="00:04:00.500" end="00:04:03.000">
+        <span tts:backgroundColor="#000000">[Fred]: É melhor irmos falar com o Chris Klug!</span>
+      </p>
+      <p begin="00:04:03.000" end="00:04:06.000">
+        <span tts:backgroundColor="#000000">[Daphne]: Falar com o Chris Klug? Que maneiro!</span>
+      </p>
+    </div>
+  </body>
+</tt>

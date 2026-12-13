@@ -3,6 +3,8 @@ import { useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
+  Captions,
+  Check,
   ChevronRight,
   Play,
   Radio,
@@ -11,6 +13,7 @@ import {
 
 import { getActiveProfile } from "../utils/profileStorage";
 import { contents } from "../data/contents";
+import IMSCRenderer from "../components/IMSCRenderer";
 
 const navigationTabs = [
   "Tela inicial",
@@ -28,6 +31,8 @@ export default function ContentPage() {
 
     const [notice, setNotice] = useState("");
     const [showAdditionalInfo, setShowAdditionalInfo] = useState(false);
+    const [captionMode, setCaptionMode] = useState("cc");
+    const [showCaptionMenu, setShowCaptionMenu] = useState(false);
 
     const content = contents.find((item) => item.id === contentId);
 
@@ -37,6 +42,13 @@ export default function ContentPage() {
         navigate("/tv3", {
         state: { activeTab: previousTab },
         });
+    }
+
+    function selectCaptionMode(mode) {
+        setCaptionMode((current) =>
+            current === mode ? null : mode
+        );
+        setShowCaptionMenu(false);
     }
 
     function openTab(tab) {
@@ -127,26 +139,85 @@ export default function ContentPage() {
 
         <section className="content-detail-layout">
             <div className="content-player-column">
-            <video
-            ref={videoRef}
-            className="content-video"
-            controls
-            preload="metadata"
-            playsInline
-            aria-label={`Vídeo de ${content.title}`}
+            <div
+            className="content-video-wrapper"
+            style={{
+                position: "relative",
+                width: "100%",
+                aspectRatio: "16 / 9",
+                overflow: "hidden",
+                background: "#000",
+                borderRadius: "17px",
+            }}
             >
-            <source
+            <video
+                ref={videoRef}
+                className="content-video"
+                controls
+                preload="metadata"
+                playsInline
+                aria-label={`Vídeo de ${content.title}`}
+                style={{
+                width: "100%",
+                height: "100%",
+                display: "block",
+                objectFit: "contain",
+                }}
+            >
+                <source
                 src="/videos/scooby-doo.mp4"
                 type="video/mp4"
-            />
+                />
 
-            Seu navegador não suporta a reprodução de vídeos.
+                Seu navegador não suporta a reprodução de vídeos.
             </video>
 
-            <p className="player-integration-note">
-                O player de vídeo e as faixas de acessibilidade serão conectados
-                nesta área.
-            </p>
+            <IMSCRenderer
+                captionUrl={captionMode === "cc" ? "/captions/CCScoobyDoo.ttml" : null}
+                videoRef={videoRef}
+            />
+            <div className="caption-menu-container">
+                {showCaptionMenu && (
+                    <div className="caption-menu">
+                    <h3>Legendas</h3>
+
+                    <button
+                        type="button"
+                        className={
+                        captionMode === "cc" ? "caption-option selected" : "caption-option"
+                        }
+                        onClick={() => selectCaptionMode("cc")}
+                    >
+                        <span>Português [CC]</span>
+
+                        {captionMode === "cc" && <Check size={17} />}
+                    </button>
+
+                    <button
+                        type="button"
+                        className={
+                        captionMode === "cwi" ? "caption-option selected" : "caption-option"
+                        }
+                        onClick={() => selectCaptionMode("cwi")}
+                    >
+                        <span>Português [CWI]</span>
+
+                        {captionMode === "cwi" && <Check size={17} />}
+                    </button>
+                    </div>
+                )}
+
+                <button
+                    type="button"
+                    className="caption-menu-trigger"
+                    onClick={() => setShowCaptionMenu((current) => !current)}
+                    aria-label="Configurações de legendas"
+                    aria-expanded={showCaptionMenu}
+                >
+                    <Captions size={24} />
+                </button>
+                </div>
+            </div>
             </div>
 
             <aside className="content-information">
