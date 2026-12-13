@@ -134,18 +134,30 @@ export default function ProfileSettings() {
             <section className="settings-panel">
             {activeTab === "Perfil" && (
                 <>
-                <div className="settings-section-heading">
-                    <span className="eyebrow">INFORMAÇÕES PESSOAIS</span>
-                    <h2>Seus dados</h2>
-                    <p>Atualize as informações do seu perfil.</p>
+                <div className="profile-summary">
+                    <div>
+                    <span>Nome:</span>
+                    <strong>{profile.name}</strong>
+                    </div>
+
+                    <div>
+                    <span>E-mail:</span>
+                    <strong>{profile.email || "Não informado"}</strong>
+                    </div>
+
+                    <div>
+                    <span>Telefone:</span>
+                    <strong>{profile.phone || "Não informado"}</strong>
+                    </div>
                 </div>
 
                 <div className="profile-fields">
                     <div className="field-group">
-                    <label htmlFor="profile-name">Nome</label>
+                    <label htmlFor="profile-name">Editar nome</label>
                     <input
                         id="profile-name"
                         value={profile.name}
+                        placeholder="Novo nome"
                         onChange={(event) =>
                         updateProfile("name", event.target.value)
                         }
@@ -153,12 +165,12 @@ export default function ProfileSettings() {
                     </div>
 
                     <div className="field-group">
-                    <label htmlFor="profile-email">E-mail</label>
+                    <label htmlFor="profile-email">Editar e-mail</label>
                     <input
                         id="profile-email"
                         type="email"
                         value={profile.email || ""}
-                        placeholder="Digite seu e-mail"
+                        placeholder="Novo e-mail"
                         onChange={(event) =>
                         updateProfile("email", event.target.value)
                         }
@@ -166,12 +178,12 @@ export default function ProfileSettings() {
                     </div>
 
                     <div className="field-group">
-                    <label htmlFor="profile-phone">Telefone</label>
+                    <label htmlFor="profile-phone">Editar telefone</label>
                     <input
                         id="profile-phone"
                         type="tel"
                         value={profile.phone || ""}
-                        placeholder="Digite seu telefone"
+                        placeholder="Novo telefone"
                         onChange={(event) =>
                         updateProfile("phone", event.target.value)
                         }
@@ -183,15 +195,6 @@ export default function ProfileSettings() {
 
             {activeTab === "Acessibilidade" && (
                 <>
-                <div className="settings-section-heading">
-                    <span className="eyebrow">EXPERIÊNCIA PERSONALIZADA</span>
-                    <h2>Acessibilidade</h2>
-                    <p>
-                    Defina como os recursos de acessibilidade devem
-                    funcionar por padrão neste perfil.
-                    </p>
-                </div>
-
                 <div className="accessibility-settings">
                     <Toggle
                     label="Ativar legendas por padrão"
@@ -215,8 +218,8 @@ export default function ProfileSettings() {
                         }
                     >
                         <option>Português (Brasil)</option>
-                        <option>English</option>
-                        <option>Español</option>
+                        <option>Inglês</option>
+                        <option>Espanhol</option>
                     </select>
                     </div>
 
