@@ -14,6 +14,7 @@ import {
 import { getActiveProfile } from "../utils/profileStorage";
 import { contents } from "../data/contents";
 import IMSCRenderer from "../components/IMSCRenderer";
+import CWIRenderer from "../components/CWIRenderer";
 
 const navigationTabs = [
   "Tela inicial",
@@ -176,6 +177,12 @@ export default function ContentPage() {
                 captionUrl={captionMode === "cc" ? "/captions/CCScoobyDoo.ttml" : null}
                 videoRef={videoRef}
             />
+            {captionMode === "cwi" && (
+                <CWIRenderer
+                    captionUrl="/captions/CWIScoobyDoo.json"
+                    videoRef={videoRef}
+                />
+            )}
             <div className="caption-menu-container">
                 {showCaptionMenu && (
                     <div className="caption-menu">
