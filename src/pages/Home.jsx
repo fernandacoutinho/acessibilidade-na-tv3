@@ -1,17 +1,14 @@
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getActiveProfile } from "../utils/profileStorage";
 import {
   Menu,
   UserRound,
-  Tv,
-  Play,
   ChevronRight,
-  Settings2,
-  Clapperboard,
-  Accessibility,
+  ChevronLeft,
 } from "lucide-react";
+import { contents } from "../data/contents";
 
 const apps = [
   { name: "TV 3+", color: "app-tv3", icon: "TV3+" },
@@ -19,12 +16,67 @@ const apps = [
   { name: "HBO MAX", color: "app-hbo", icon: "HBO" },
   { name: "YouTube", color: "app-youtube", icon: "▶" },
   { name: "Disney+", color: "app-disney", icon: "Disney+" },
+  { name: "Globoplay", color: "app-globoplay", icon: "globoplay" },
+];
+
+const placeholderContents = [
+  { id: "placeholder-1", title: "Sem conteúdo no momento" },
+  { id: "placeholder-2", title: "Sem conteúdo no momento" },
+  { id: "placeholder-3", title: "Sem conteúdo no momento" },
 ];
 
 export default function Home() {
     const navigate = useNavigate();
     const profile = getActiveProfile();
     const [notice, setNotice] = useState("");
+    const [hasMoreApps, setHasMoreApps] = useState(false);
+    const [hasMoreContents, setHasMoreContents] = useState(false);
+    const [hasPreviousApps, setHasPreviousApps] = useState(false);
+    const [hasPreviousContents, setHasPreviousContents] = useState(false);
+    const appGridRef = useRef(null);
+    const watchGridRef = useRef(null);
+
+    useEffect(() => {
+        const appGrid = appGridRef.current;
+        if (!appGrid) return;
+
+        function updateScrollCue() {
+            setHasMoreApps(
+                appGrid.scrollLeft + appGrid.clientWidth < appGrid.scrollWidth - 1
+            );
+            setHasPreviousApps(appGrid.scrollLeft > 1);
+        }
+
+        updateScrollCue();
+        appGrid.addEventListener("scroll", updateScrollCue);
+        window.addEventListener("resize", updateScrollCue);
+
+        return () => {
+            appGrid.removeEventListener("scroll", updateScrollCue);
+            window.removeEventListener("resize", updateScrollCue);
+        };
+    }, []);
+
+    useEffect(() => {
+        const watchGrid = watchGridRef.current;
+        if (!watchGrid) return;
+
+        function updateScrollCue() {
+            setHasMoreContents(
+                watchGrid.scrollLeft + watchGrid.clientWidth < watchGrid.scrollWidth - 1
+            );
+            setHasPreviousContents(watchGrid.scrollLeft > 1);
+        }
+
+        updateScrollCue();
+        watchGrid.addEventListener("scroll", updateScrollCue);
+        window.addEventListener("resize", updateScrollCue);
+
+        return () => {
+            watchGrid.removeEventListener("scroll", updateScrollCue);
+            window.removeEventListener("resize", updateScrollCue);
+        };
+    }, []);
 
     function openApp(appName) {
         if (appName === "TV 3+") {
@@ -35,6 +87,38 @@ export default function Home() {
         setNotice(`${appName}: aplicativo demonstrativo, ainda não integrado.`);
     }
 
+    function scrollMoreApps() {
+        const appGrid = appGridRef.current;
+        appGrid?.scrollBy({
+            left: appGrid.clientWidth * 0.8,
+            behavior: "smooth",
+        });
+    }
+
+    function scrollPreviousApps() {
+        const appGrid = appGridRef.current;
+        appGrid?.scrollBy({
+            left: appGrid.clientWidth * -0.8,
+            behavior: "smooth",
+        });
+    }
+
+    function scrollMoreContents() {
+        const watchGrid = watchGridRef.current;
+        watchGrid?.scrollBy({
+            left: watchGrid.clientWidth * 0.8,
+            behavior: "smooth",
+        });
+    }
+
+    function scrollPreviousContents() {
+        const watchGrid = watchGridRef.current;
+        watchGrid?.scrollBy({
+            left: watchGrid.clientWidth * -0.8,
+            behavior: "smooth",
+        });
+    }
+
     return (
         <main className="launcher-screen">
         <header className="launcher-header">
@@ -43,13 +127,8 @@ export default function Home() {
             aria-label="Menu"
             onClick={() => setNotice("Menu de navegação em desenvolvimento.")}
             >
-            <Menu size={27} />
+            <Menu size={34} />
             </button>
-
-            <div className="brand">
-            <span className="brand-symbol"><Tv size={25} /></span>
-            <span>TV3<span className="brand-plus">+</span></span>
-            </div>
 
             <button className="user-button" onClick={() => navigate("/perfis")}>
                 <span className="user-greeting">
@@ -58,74 +137,108 @@ export default function Home() {
                 </span>
 
                 <span className="avatar">
-                    <UserRound size={29} />
+                    <UserRound size={34} />
                 </span>
             </button>
         </header>
 
-        <section className="launcher-intro">
-            <span className="eyebrow">SUA EXPERIÊNCIA DE ENTRETENIMENTO</span>
-            <h1>Bem-vinda ao seu universo de conteúdo.</h1>
-            <p>
-            Seus programas, filmes e canais favoritos em um só lugar.
-            Uma experiência feita para todos.
-            </p>
-        </section>
-
         <section className="apps-section">
-            <div className="section-heading">
-            <div>
-                <span className="eyebrow">PLATAFORMAS</span>
-                <h2>Seus aplicativos</h2>
-            </div>
-            <button
-                className="text-button"
-                onClick={() => setNotice("Gerenciamento de aplicativos em desenvolvimento.")}
-            >
-                <Settings2 size={17} /> Gerenciar
-            </button>
-            </div>
+            <h1 className="home-section-title">Seus aplicativos</h1>
 
-            <div className="app-grid">
-            {apps.map((app) => (
-                <button
-                key={app.name}
-                className={`app-card ${app.color}`}
-                onClick={() => openApp(app.name)}
-                >
-                <span className="app-logo">{app.icon}</span>
-                {app.name === "TV 3+" && (
-                    <span className="app-caption">Entrar na plataforma</span>
+            <div className="app-carousel">
+                <div className="app-grid" ref={appGridRef}>
+                {apps.map((app) => (
+                    <button
+                    key={app.name}
+                    className={`app-card ${app.color}`}
+                    onClick={() => openApp(app.name)}
+                    >
+                    <span className="app-logo">{app.icon}</span>
+                    {app.name === "TV 3+" && (
+                        <span className="app-caption">Entrar na plataforma</span>
+                    )}
+                    </button>
+                ))}
+                </div>
+
+                {hasMoreApps && (
+                    <button
+                    type="button"
+                    className="app-scroll-cue app-scroll-cue-next"
+                    onClick={scrollMoreApps}
+                    aria-label="Ver mais aplicativos"
+                    >
+                    <ChevronRight size={27} />
+                    </button>
                 )}
-                </button>
-            ))}
+
+                {hasPreviousApps && (
+                    <button
+                    type="button"
+                    className="app-scroll-cue app-scroll-cue-previous"
+                    onClick={scrollPreviousApps}
+                    aria-label="Ver aplicativos anteriores"
+                    >
+                    <ChevronLeft size={27} />
+                    </button>
+                )}
             </div>
         </section>
 
-        <section className="launcher-feature">
-            <div className="feature-copy">
-            <span className="eyebrow">CONHEÇA A TV 3+</span>
-            <h2>Entretenimento sem barreiras.</h2>
-            <p>
-                Explore uma experiência de televisão que valoriza
-                a acessibilidade e respeita as preferências de cada pessoa.
-            </p>
-            <button className="primary-button" onClick={() => navigate("/tv3")}>
-                <Play size={18} fill="currentColor" />
-                Explorar TV 3+
-                <ChevronRight size={18} />
-            </button>
-            </div>
+        <section className="home-watch-section">
+            <h2 className="home-section-title">Assista agora</h2>
 
-            <div className="feature-art">
-            <div className="feature-orbit orbit-one" />
-            <div className="feature-orbit orbit-two" />
-            <div className="feature-logo">TV3<span>+</span></div>
-            <div className="feature-accessibility">
-                <Accessibility size={18} />
-                <span>Conteúdo para todos</span>
-            </div>
-            <Clapperboard className="feature-clapper" size={56} />
+            <div className="home-watch-carousel">
+                <div className="home-watch-grid" ref={watchGridRef}>
+                {contents.map((item) => (
+                    <button
+                    key={item.id}
+                    className={`content-card home-content-card ${item.color}`}
+                    onClick={() => navigate(`/conteudo/${item.id}`)}
+                    aria-label={`Assistir ${item.title}`}
+                    >
+                    <span className="poster-symbol">{item.symbol}</span>
+                    <span className="poster-category">{item.category}</span>
+                    <span className="poster-title">{item.title}</span>
+                    <span className="poster-description">
+                        {item.description}
+                    </span>
+                    </button>
+                ))}
+
+                {placeholderContents.map((item) => (
+                    <div
+                    key={item.id}
+                    className="content-card home-content-card home-content-placeholder"
+                    >
+                    <span className="placeholder-icon">+</span>
+                    <span className="poster-title">{item.title}</span>
+                    </div>
+                ))}
+
+                </div>
+
+                {hasMoreContents && (
+                    <button
+                    type="button"
+                    className="home-watch-scroll-cue home-watch-scroll-cue-next"
+                    onClick={scrollMoreContents}
+                    aria-label="Ver mais conteúdos"
+                    >
+                    <ChevronRight size={27} />
+                    </button>
+                )}
+
+                {hasPreviousContents && (
+                    <button
+                    type="button"
+                    className="home-watch-scroll-cue home-watch-scroll-cue-previous"
+                    onClick={scrollPreviousContents}
+                    aria-label="Ver conteúdos anteriores"
+                    >
+                    <ChevronLeft size={27} />
+                    </button>
+                )}
             </div>
         </section>
 

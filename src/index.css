@@ -97,6 +97,18 @@ input:focus-visible {
   transition: .2s;
 }
 
+.launcher-header .icon-button {
+  width: 52px;
+  height: 52px;
+  border: 0;
+  background: transparent;
+}
+
+.launcher-header .icon-button:hover {
+  background: transparent;
+  transform: scale(1.08);
+}
+
 .icon-button:hover,
 .back-button:hover {
   background: rgba(255,255,255,.17);
@@ -126,12 +138,12 @@ input:focus-visible {
 }
 
 .user-greeting strong {
-  font-size: 17px;
+  font-size: 19px;
 }
 
 .avatar {
-  width: 46px;
-  height: 46px;
+  width: 52px;
+  height: 52px;
   display: grid;
   place-items: center;
   border: 2px solid white;
@@ -167,7 +179,20 @@ input:focus-visible {
 }
 
 .apps-section {
-  margin-top: 5px;
+  margin-top: 48px;
+}
+
+.app-carousel {
+  position: relative;
+  margin-left: -6px;
+  margin-right: -6vw;
+}
+
+.home-section-title {
+  margin: 0 0 20px;
+  font-size: clamp(20px, 2.2vw, 25px);
+  font-weight: 500;
+  letter-spacing: -.5px;
 }
 
 .section-heading {
@@ -200,13 +225,20 @@ input:focus-visible {
 }
 
 .app-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
   gap: 15px;
+  overflow-x: auto;
+  padding: 10px 6px 15px;
+  scrollbar-width: none;
+}
+
+.app-grid::-webkit-scrollbar {
+  display: none;
 }
 
 .app-card {
   position: relative;
+  flex: 0 0 clamp(190px, 17vw, 235px);
   min-height: 145px;
   display: flex;
   flex-direction: column;
@@ -275,6 +307,130 @@ input:focus-visible {
 .app-disney {
   color: white;
   background: linear-gradient(145deg, #132a6d, #080f35);
+}
+
+.app-globoplay {
+  color: white;
+  background: linear-gradient(145deg, #ff3a52, #bf001c);
+}
+
+.app-globoplay .app-logo {
+  font-size: 23px;
+  letter-spacing: -1px;
+}
+
+.app-scroll-cue {
+  position: absolute;
+  top: 10px;
+  bottom: 15px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: 70px;
+  padding: 0 12px;
+  border: 0;
+  color: white;
+  background: linear-gradient(90deg, rgba(16, 29, 49, 0), rgba(16, 29, 49, .98));
+  filter: drop-shadow(0 0 6px rgba(16, 29, 49, .7));
+}
+
+.app-scroll-cue-next {
+  right: 0;
+  justify-content: flex-end;
+}
+
+.app-scroll-cue-previous {
+  left: 0;
+  justify-content: flex-start;
+  background: linear-gradient(270deg, rgba(16, 29, 49, 0), rgba(16, 29, 49, .98));
+}
+
+.home-watch-section {
+  margin-top: 34px;
+}
+
+.home-watch-carousel {
+  position: relative;
+  margin-left: -6px;
+  margin-right: -6vw;
+}
+
+.home-watch-grid {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  overflow-x: auto;
+  padding: 10px 6px 15px;
+  scrollbar-width: none;
+}
+
+.home-watch-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.home-content-card {
+  flex: 0 0 clamp(190px, 17vw, 220px);
+  min-height: 275px;
+  aspect-ratio: .78;
+  padding: 14px;
+  border-radius: 14px;
+}
+
+.home-content-card .poster-symbol {
+  top: 14px;
+  right: 14px;
+  font-size: 58px;
+}
+
+.home-content-card .poster-title {
+  font-size: 18px;
+}
+
+.home-content-placeholder {
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(255,255,255,.28);
+  color: rgba(255,255,255,.65);
+  background: rgba(255,255,255,.04);
+  text-align: center;
+}
+
+.home-content-placeholder .poster-title {
+  max-width: 150px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.placeholder-icon {
+  margin-bottom: 12px;
+  font-size: 34px;
+  font-weight: 300;
+}
+
+.home-watch-scroll-cue {
+  position: absolute;
+  top: 10px;
+  bottom: 15px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: 70px;
+  padding: 0 12px;
+  border: 0;
+  color: white;
+  background: linear-gradient(90deg, rgba(16, 29, 49, 0), rgba(16, 29, 49, .98));
+  filter: drop-shadow(0 0 6px rgba(16, 29, 49, .7));
+}
+
+.home-watch-scroll-cue-next {
+  right: 0;
+  justify-content: flex-end;
+}
+
+.home-watch-scroll-cue-previous {
+  left: 0;
+  justify-content: flex-start;
+  background: linear-gradient(270deg, rgba(16, 29, 49, 0), rgba(16, 29, 49, .98));
 }
 
 .launcher-feature {
@@ -1182,10 +1338,6 @@ input:focus-visible {
 ===================================== */
 
 @media (max-width: 900px) {
-  .app-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .tv3-navigation {
     order: 3;
     width: 100%;
@@ -1220,6 +1372,14 @@ input:focus-visible {
     padding: 20px 5%;
   }
 
+  .app-carousel {
+    margin-right: -5vw;
+  }
+
+  .home-watch-carousel {
+    margin-right: -5vw;
+  }
+
   .launcher-intro {
     padding: 50px 0 30px;
   }
@@ -1230,11 +1390,15 @@ input:focus-visible {
   }
 
   .app-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .app-card {
     min-height: 120px;
+  }
+
+  .home-content-card {
+    min-height: 230px;
   }
 
   .tv3-header {
