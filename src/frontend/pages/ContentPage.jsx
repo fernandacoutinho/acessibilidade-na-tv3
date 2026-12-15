@@ -13,6 +13,7 @@ import { contents } from "../data/contents";
 import IMSCRenderer from "../components/IMSCRenderer";
 import CWIRenderer from "../components/CWIRenderer";
 import { useBackShortcut } from "../hooks/useBackShortcut";
+import { useAccessibilityShortcuts } from "../hooks/useAccessibilityShortcuts";
 
 const navigationTabs = [
   "Tela inicial",
@@ -25,6 +26,7 @@ export default function ContentPage() {
     const location = useLocation();
     const { contentId } = useParams();
     const videoRef = useRef(null);
+    const audioDescriptionRef = useRef(null);
 
     const profile = getActiveProfile();
 
@@ -32,15 +34,23 @@ export default function ContentPage() {
     const [showAdditionalInfo, setShowAdditionalInfo] = useState(false);
     const [captionMode, setCaptionMode] = useState("cc");
     const [showCaptionMenu, setShowCaptionMenu] = useState(false);
+    const [audioDescriptionState, setAudioDescriptionState] = useState({
+        contentId,
+        enabled: false,
+    });
 
     const content = contents.find((item) => item.id === contentId);
+    const audioDescriptionEnabled =
+        audioDescriptionState.contentId === contentId &&
+        audioDescriptionState.enabled;
 
     const previousTab = location.state?.fromTab || "Guia de conteúdos";
 
     useEffect(() => {
         setCaptionMode(content?.ccUrl ? "cc" : null);
         setShowCaptionMenu(false);
-    }, [contentId]);
+        setAudioDescriptionState({ contentId, enabled: false });
+    }, [contentId, content?.ccUrl, content?.adUrl]);
 
     useEffect(() => {
         const video = videoRef.current;
@@ -59,6 +69,109 @@ export default function ContentPage() {
     }, [navigate, previousTab]);
 
     useBackShortcut(goBackToCatalog);
+
+    const handleAccessibilityShortcut = useCallback((feature) => {
+        if (feature === "cc") {
+            if (!content?.ccUrl) {
+                setNotice("Este conteúdo não possui legenda convencional (CC).");
+                return;
+            }
+
+            setCaptionMode((current) => current === "cc" ? null : "cc");
+            return;
+        }
+
+        if (feature === "cwi") {
+            if (!content?.cwiUrl) {
+                setNotice("Este conteúdo não possui legenda com intenção (CWI).");
+                return;
+            }
+
+            setCaptionMode((current) => current === "cwi" ? null : "cwi");
+            return;
+        }
+
+        if (!content?.adUrl) {
+            setNotice("Este conteúdo não possui audiodescrição (AD).");
+            return;
+        }
+
+        setAudioDescriptionState((current) => ({
+            contentId,
+            enabled: current.contentId === contentId ? !current.enabled : true,
+        }));
+    }, [content, contentId]);
+
+    useAccessibilityShortcuts(
+        handleAccessibilityShortcut,
+        Boolean(content)
+    );
+
+    useEffect(() => {
+        const video = videoRef.current;
+        const audio = audioDescriptionRef.current;
+
+        if (!video || !audio || !content?.adUrl || !audioDescriptionEnabled) {
+            audio?.pause();
+            return;
+        }
+
+        function synchronizeAudio() {
+            if (
+                audio.readyState < 1 ||
+                !Number.isFinite(video.currentTime)
+            ) {
+                return;
+            }
+
+            const targetTime = Number.isFinite(audio.duration)
+                ? Math.min(video.currentTime, audio.duration)
+                : video.currentTime;
+
+            if (Math.abs(audio.currentTime - targetTime) > 0.25) {
+                audio.currentTime = targetTime;
+            }
+        }
+
+        function playAudioDescription() {
+            synchronizeAudio();
+            audio.play().catch(() => {
+                setNotice("Não foi possível iniciar a audiodescrição.");
+                setAudioDescriptionState((current) =>
+                    current.contentId === contentId
+                        ? { ...current, enabled: false }
+                        : current
+                );
+            });
+        }
+
+        function pauseAudioDescription() {
+            audio.pause();
+        }
+
+        video.addEventListener("play", playAudioDescription);
+        video.addEventListener("pause", pauseAudioDescription);
+        video.addEventListener("ended", pauseAudioDescription);
+        video.addEventListener("seeking", synchronizeAudio);
+        video.addEventListener("seeked", synchronizeAudio);
+        video.addEventListener("timeupdate", synchronizeAudio);
+        audio.addEventListener("loadedmetadata", synchronizeAudio);
+
+        if (!video.paused) {
+            playAudioDescription();
+        }
+
+        return () => {
+            video.removeEventListener("play", playAudioDescription);
+            video.removeEventListener("pause", pauseAudioDescription);
+            video.removeEventListener("ended", pauseAudioDescription);
+            video.removeEventListener("seeking", synchronizeAudio);
+            video.removeEventListener("seeked", synchronizeAudio);
+            video.removeEventListener("timeupdate", synchronizeAudio);
+            audio.removeEventListener("loadedmetadata", synchronizeAudio);
+            audio.pause();
+        };
+    }, [audioDescriptionEnabled, content?.adUrl, contentId]);
 
     function selectCaptionMode(mode) {
         setCaptionMode((current) =>
@@ -201,6 +314,14 @@ export default function ContentPage() {
                 O vídeo deste conteúdo ainda não está disponível.
                 </p>
             </div>
+            )}
+
+            {content.adUrl && (
+                <audio
+                ref={audioDescriptionRef}
+                src={content.adUrl}
+                preload="metadata"
+                />
             )}
 
             <div className="caption-menu-container">
