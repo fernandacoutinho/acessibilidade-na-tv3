@@ -11,12 +11,12 @@ import {
 import { contents } from "../data/contents";
 
 const apps = [
-  { name: "TV 3+", color: "app-tv3", icon: "TV3+" },
-  { name: "NETFLIX", color: "app-netflix", icon: "N" },
-  { name: "HBO MAX", color: "app-hbo", icon: "HBO" },
-  { name: "YouTube", color: "app-youtube", icon: "▶" },
-  { name: "Disney+", color: "app-disney", icon: "Disney+" },
-  { name: "Globoplay", color: "app-globoplay", icon: "globoplay" },
+  { name: "TV 3+", image: "/captions/apps/tv3mais.png" },
+  { name: "NETFLIX", image: "/captions/apps/netflix.png" },
+  { name: "HBO MAX", image: "/captions/apps/hbomax.png" },
+  { name: "YouTube", image: "/captions/apps/youtube.png" },
+  { name: "Disney+", image: "/captions/apps/disney.png" },
+  { name: "Globoplay", image: "/captions/apps/globoplay.png" },
 ];
 
 const placeholderContents = [
@@ -150,13 +150,11 @@ export default function Home() {
                 {apps.map((app) => (
                     <button
                     key={app.name}
-                    className={`app-card ${app.color}`}
+                    className="app-card"
+                    aria-label={app.name}
                     onClick={() => openApp(app.name)}
                     >
-                    <span className="app-logo">{app.icon}</span>
-                    {app.name === "TV 3+" && (
-                        <span className="app-caption">Entrar na plataforma</span>
-                    )}
+                    <img className="app-image" src={app.image} alt="" />
                     </button>
                 ))}
                 </div>
