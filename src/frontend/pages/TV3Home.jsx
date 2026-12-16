@@ -13,13 +13,13 @@ import {
 import { useBackShortcut } from "../hooks/useBackShortcut";
 
 const channels = [
-  { name: "Globo", logo: "G", color: "channel-globo" },
-  { name: "SBT", logo: "SBT", color: "channel-sbt" },
-  { name: "RedeTV!", logo: "!", color: "channel-redetv" },
-  { name: "TV Cultura", logo: "C", color: "channel-cultura" },
-  { name: "Record", logo: "R", color: "channel-record" },
-  { name: "Futura", logo: "F", color: "channel-futura" },
-  { name: "Canal+", logo: "C+", color: "channel-generic" },
+  { name: "Globo", image: "/canais/globo.png", color: "channel-globo" },
+  { name: "SBT", image: "/canais/sbt.png", color: "channel-sbt" },
+  { name: "Canal 3", logo: "3", color: "channel-generic" },
+  { name: "Canal 4", logo: "4", color: "channel-generic" },
+  { name: "Canal 5", logo: "5", color: "channel-generic" },
+  { name: "Canal 6", logo: "6", color: "channel-generic" },
+  { name: "Canal 7", logo: "7", color: "channel-generic" },
   { name: "Canal 8", logo: "8", color: "channel-generic" },
   { name: "Canal 9", logo: "9", color: "channel-generic" },
   { name: "Canal 10", logo: "10", color: "channel-generic" },
@@ -37,6 +37,7 @@ function GuideChannelRow({ channel, items }) {
   const carouselRef = useRef(null);
   const [hasMore, setHasMore] = useState(false);
   const [hasPrevious, setHasPrevious] = useState(false);
+  const showGenericCards = channel.name === "Canal 3";
 
   useEffect(() => {
     const carousel = carouselRef.current;
@@ -69,14 +70,27 @@ function GuideChannelRow({ channel, items }) {
   return (
     <div className="guide-channel-row">
       <div className={`guide-channel ${channel.color}`}>
-        <strong>{channel.logo}</strong>
-        <span>{channel.name}</span>
+        <strong>
+          {channel.image ? (
+            <img className="channel-logo" src={channel.image} alt="" />
+          ) : (
+            channel.logo
+          )}
+        </strong>
+        {!channel.image && <span>{channel.name}</span>}
       </div>
 
       <div className="tv3-carousel guide-content-carousel">
         <div className="guide-content-grid" ref={carouselRef}>
           {items.map((item) =>
-            item.image ? (
+            showGenericCards || !item.image ? (
+              <div
+                key={item.id}
+                className="content-card guide-content-card content-placeholder"
+              >
+                <span>Mais conteúdos por vir</span>
+              </div>
+            ) : (
               <button
                 key={item.id}
                 type="button"
@@ -86,13 +100,6 @@ function GuideChannelRow({ channel, items }) {
               >
                 <img className="content-image" src={item.image} alt="" />
               </button>
-            ) : (
-              <div
-                key={item.id}
-                className="content-card guide-content-card content-placeholder"
-              >
-                <span>{item.title}</span>
-              </div>
             )
           )}
         </div>
@@ -277,8 +284,18 @@ export default function TV3Home() {
                     setNotice(`Canal selecionado: ${channel.name}`);
                   }}
                 >
-                  <strong>{channel.logo}</strong>
-                  <span>{channel.name}</span>
+                  <strong>
+                    {channel.image ? (
+                      <img
+                        className="channel-logo"
+                        src={channel.image}
+                        alt=""
+                      />
+                    ) : (
+                      channel.logo
+                    )}
+                  </strong>
+                  {!channel.image && <span>{channel.name}</span>}
                 </button>
               ))}
             </div>
