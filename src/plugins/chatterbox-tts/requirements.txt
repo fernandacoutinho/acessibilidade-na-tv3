@@ -1,0 +1,5 @@
+# Plugin chatterbox-tts (Chatterbox-Multilingual, local). Instale em um venv PRÓPRIO
+# (.venv-chatterbox, Python 3.11): fixa transformers==5.2.0 e numpy<2, incompatíveis com o .venv principal.
+# torch/torchaudio 2.6.0 com CUDA são instalados antes pelo scripts/setup-chatterbox.js.
+chatterbox-tts==0.1.7
+soundfile

@@ -1,16 +1,26 @@
-# React + Vite
+# Acessibilidade na TV
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Protótipo de player de vídeo com recursos de acessibilidade e pipelines locais de geração:
 
-Currently, two official plugins are available:
+- Legendas convencionais com faster-whisper.
+- Roteiro de audiodescrição com Gemma via Ollama.
+- Áudio de audiodescrição com Chatterbox TTS local.
+- Exibição de arquivos CWI existentes; a geração de CWI está desativada.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Executar localmente
 
-## React Compiler
+Consulte [GUIA_EXECUCAO.md](./GUIA_EXECUCAO.md) para instalar dependências e iniciar a aplicação.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Comandos principais:
 
-## Expanding the Oxlint configuration
+```bash
+npm install
+npm run setup:python
+npm run dev:all
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+O Ollama e o modelo Gemma precisam estar instalados para gerar roteiros AD. A síntese de voz
+Chatterbox é opcional e usa um ambiente Python separado, preparado com `npm run setup:chatterbox`.
+
+O player em `src/frontend` ainda usa conteúdo de demonstração; ele não está conectado às APIs dos
+pipelines.

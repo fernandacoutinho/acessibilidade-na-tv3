@@ -5,13 +5,20 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "server": "tsx watch src/backend/index.ts",
+    "dev:all": "concurrently -k -n API,WEB \"npm:server\" \"npm:dev\"",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "setup:python": "node scripts/setup-python.js",
+    "setup:chatterbox": "node scripts/setup-chatterbox.js"
   },
   "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
     "imsc": "^2.0.0",
     "lucide-react": "^1.91.0",
+    "multer": "^2.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"
@@ -20,7 +27,9 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.1.0",
     "oxlint": "^1.94.0",
+    "tsx": "^4.23.16",
     "vite": "^8.4.0"
   }
 }

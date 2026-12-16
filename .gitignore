@@ -11,6 +11,14 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.venv/
+.venv-chatterbox/
+/storage/
+uploads/
+outputs/
+__pycache__/
+*.py[cod]
 
 # Editor directories and files
 .vscode/*

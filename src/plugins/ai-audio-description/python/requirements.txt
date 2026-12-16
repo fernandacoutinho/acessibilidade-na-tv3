@@ -1,0 +1,4 @@
+# Dependências do roteiro AD local
+openai>=1.40
+webvtt-py>=0.5.1
+faster-whisper>=1.0
