@@ -52,6 +52,9 @@ input:focus-visible {
 
 .launcher-screen {
   overflow-x: hidden;
+  background:
+    linear-gradient(rgba(24, 36, 53, .62), rgba(24, 36, 53, .62)),
+    url("/fundo.png") center / cover no-repeat;
 }
 
 .launcher-header,
@@ -501,6 +504,9 @@ input:focus-visible {
 .tv3-screen {
   padding-top: 28px;
   overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at 80% 10%, rgba(72, 102, 145, .16), transparent 40%),
+    linear-gradient(135deg, #121c2c, #1d2b40 55%, #142236);
 }
 
 .tv3-header {
@@ -899,8 +905,8 @@ input:focus-visible {
   min-height: 100vh;
   padding: 28px 6%;
   background:
-    radial-gradient(ellipse at 85% 15%, rgba(78, 112, 159, .3), transparent 40%),
-    linear-gradient(135deg, #263850, #354d6b);
+    linear-gradient(rgba(24, 36, 53, .62), rgba(24, 36, 53, .62)),
+    url("/fundo.png") center / cover no-repeat;
 }
 
 .profiles-content {
