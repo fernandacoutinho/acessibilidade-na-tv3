@@ -7,7 +7,6 @@ import {
   Search,
   UserRound,
   Menu,
-  Play,
   ChevronRight,
   ChevronLeft,
 } from "lucide-react";
@@ -27,10 +26,10 @@ const channels = [
 ];
 
 const placeholderContents = [
-  { id: "tv3-placeholder-1", title: "Sem conteúdo no momento", symbol: "+", category: "Em breve", description: "Novo conteúdo será disponibilizado em breve.", color: "poster-placeholder" },
-  { id: "tv3-placeholder-2", title: "Sem conteúdo no momento", symbol: "+", category: "Em breve", description: "Novo conteúdo será disponibilizado em breve.", color: "poster-placeholder" },
-  { id: "tv3-placeholder-3", title: "Sem conteúdo no momento", symbol: "+", category: "Em breve", description: "Novo conteúdo será disponibilizado em breve.", color: "poster-placeholder" },
-  { id: "tv3-placeholder-4", title: "Sem conteúdo no momento", symbol: "+", category: "Em breve", description: "Novo conteúdo será disponibilizado em breve.", color: "poster-placeholder" },
+  { id: "tv3-placeholder-1", title: "Mais conteúdos por vir" },
+  { id: "tv3-placeholder-2", title: "Mais conteúdos por vir" },
+  { id: "tv3-placeholder-3", title: "Mais conteúdos por vir" },
+  { id: "tv3-placeholder-4", title: "Mais conteúdos por vir" },
 ];
 
 function GuideChannelRow({ channel, items }) {
@@ -76,24 +75,26 @@ function GuideChannelRow({ channel, items }) {
 
       <div className="tv3-carousel guide-content-carousel">
         <div className="guide-content-grid" ref={carouselRef}>
-          {items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`content-card guide-content-card ${item.color}`}
-              onClick={() => item.videoUrl && navigate(`/conteudo/${item.id}`)}
-            >
-              <span className="poster-symbol">{item.symbol}</span>
-              <span className="poster-category">{item.category}</span>
-              <span className="poster-title">{item.title}</span>
-              <span className="poster-description">{item.description}</span>
-              {item.videoUrl && (
-                <span className="poster-play">
-                  <Play size={15} fill="currentColor" />
-                </span>
-              )}
-            </button>
-          ))}
+          {items.map((item) =>
+            item.image ? (
+              <button
+                key={item.id}
+                type="button"
+                className="content-card guide-content-card"
+                onClick={() => item.videoUrl && navigate(`/conteudo/${item.id}`)}
+                aria-label={item.title}
+              >
+                <img className="content-image" src={item.image} alt="" />
+              </button>
+            ) : (
+              <div
+                key={item.id}
+                className="content-card guide-content-card content-placeholder"
+              >
+                <span>{item.title}</span>
+              </div>
+            )
+          )}
         </div>
 
         {hasPrevious && (
@@ -337,19 +338,25 @@ export default function TV3Home() {
 
         <div className="tv3-carousel">
           <div className="content-grid tv3-content-grid" ref={contentsRef}>
-            {[...visibleContents, ...placeholderContents].map((item) => (
-              <button
-                key={item.title}
-                className={`content-card tv3-content-card ${item.color}`}
-                onClick={() => navigate(`/conteudo/${item.id}`)}
-              >
-                <span className="poster-symbol">{item.symbol}</span>
-                <span className="poster-category">{item.category}</span>
-                <span className="poster-title">{item.title}</span>
-                <span className="poster-description">{item.description}</span>
-                <span className="poster-play"><Play size={15} fill="currentColor" /></span>
-              </button>
-            ))}
+            {[...visibleContents, ...placeholderContents].map((item) =>
+              item.image ? (
+                <button
+                  key={item.id}
+                  className="content-card tv3-content-card"
+                  onClick={() => navigate(`/conteudo/${item.id}`)}
+                  aria-label={item.title}
+                >
+                  <img className="content-image" src={item.image} alt="" />
+                </button>
+              ) : (
+                <div
+                  key={item.id}
+                  className="content-card tv3-content-card content-placeholder"
+                >
+                  <span>{item.title}</span>
+                </div>
+              )
+            )}
             {visibleContents.length === 0 && (
               <p>Nenhum conteúdo encontrado.</p>
             )}

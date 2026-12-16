@@ -11,18 +11,18 @@ import {
 import { contents } from "../data/contents";
 
 const apps = [
-  { name: "TV 3+", image: "/captions/apps/tv3mais.png" },
-  { name: "NETFLIX", image: "/captions/apps/netflix.png" },
-  { name: "HBO MAX", image: "/captions/apps/hbomax.png" },
-  { name: "YouTube", image: "/captions/apps/youtube.png" },
-  { name: "Disney+", image: "/captions/apps/disney.png" },
-  { name: "Globoplay", image: "/captions/apps/globoplay.png" },
+  { name: "TV 3+", image: "/apps/tv3mais.png" },
+  { name: "NETFLIX", image: "/apps/netflix.png" },
+  { name: "HBO MAX", image: "/apps/hbomax.png" },
+  { name: "YouTube", image: "/apps/youtube.png" },
+  { name: "Disney+", image: "/apps/disney.png" },
+  { name: "Globoplay", image: "/apps/globoplay.png" },
 ];
 
 const placeholderContents = [
-  { id: "placeholder-1", title: "Sem conteúdo no momento" },
-  { id: "placeholder-2", title: "Sem conteúdo no momento" },
-  { id: "placeholder-3", title: "Sem conteúdo no momento" },
+  { id: "placeholder-1", title: "Mais conteúdos por vir" },
+  { id: "placeholder-2", title: "Mais conteúdos por vir" },
+  { id: "placeholder-3", title: "Mais conteúdos por vir" },
 ];
 
 export default function Home() {
@@ -191,28 +191,20 @@ export default function Home() {
                 {contents.map((item) => (
                     <button
                     key={item.id}
-                    className={`content-card home-content-card ${item.color}`}
+                    className="content-card home-content-card"
                     onClick={() => navigate(`/conteudo/${item.id}`)}
                     aria-label={`Assistir ${item.title}`}
                     >
-                    <span className="poster-symbol">{item.symbol}</span>
-                    <span className="home-content-info">
-                        <span className="poster-category">{item.category}</span>
-                        <span className="poster-title">{item.title}</span>
-                        <span className="poster-description">
-                            {item.description}
-                        </span>
-                    </span>
+                    <img className="content-image" src={item.image} alt="" />
                     </button>
                 ))}
 
                 {placeholderContents.map((item) => (
                     <div
                     key={item.id}
-                    className="content-card home-content-card home-content-placeholder"
+                    className="content-card home-content-card content-placeholder"
                     >
-                    <span className="placeholder-icon">+</span>
-                    <span className="poster-title">{item.title}</span>
+                    <span>{item.title}</span>
                     </div>
                 ))}
 

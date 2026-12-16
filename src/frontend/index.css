@@ -326,94 +326,44 @@ input:focus-visible {
 }
 
 .home-content-card {
+  position: relative;
   flex: 0 0 clamp(190px, 17vw, 220px);
   min-height: 275px;
   aspect-ratio: .78;
-  padding: 14px;
+  overflow: hidden;
+  border: 0;
   border-radius: 14px;
 }
 
 .home-content-card:hover {
-  border-color: #91dfff;
   box-shadow: 0 14px 28px rgba(10, 24, 47, .32);
   transform: translateY(-6px);
 }
 
-.home-content-info {
-  position: relative;
-  z-index: 1;
+.content-image {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  color: white;
-  text-align: left;
+  height: 100%;
+  object-fit: cover;
 }
 
-.home-content-info .poster-category,
-.home-content-info .poster-title,
-.home-content-info .poster-description {
-  display: block;
-  width: 100%;
-  color: white;
-}
-
-.home-content-info .poster-category {
-  align-self: flex-start;
-  width: fit-content;
-  max-width: 100%;
-  line-height: 1.2;
-}
-
-.home-content-card .poster-symbol {
-  z-index: 0;
-  top: 14px;
-  right: 14px;
-  font-size: 58px;
-  opacity: .42;
-  transition: transform .2s, opacity .2s;
-}
-
-.home-content-card:hover .poster-symbol {
-  opacity: .58;
-  transform: scale(1.08) rotate(-3deg);
-}
-
-.home-content-info .poster-title {
-  line-height: 1.15;
-  font-size: 18px;
-}
-
-.home-content-info .poster-description {
-  max-width: 100%;
-  margin-top: 0;
-  line-height: 1.35;
-}
-
-.home-content-placeholder {
+.content-card.content-placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px dashed rgba(255,255,255,.28);
-  color: rgba(255,255,255,.65);
-  background: rgba(255,255,255,.04);
+  padding: 20px;
+  border: 1px dashed rgba(255, 255, 255, .28);
+  border-radius: 15px;
+  color: rgba(255, 255, 255, .9);
+  background: linear-gradient(145deg, #46698c, #25374f);
   text-align: center;
 }
 
-.home-content-placeholder .poster-title {
-  width: 100%;
-  max-width: 150px;
-  margin: auto;
-  font-size: 15px;
-  font-weight: 600;
-  text-align: center;
-}
-
-.placeholder-icon {
-  margin-bottom: 12px;
-  font-size: 34px;
-  font-weight: 300;
+.content-placeholder span {
+  max-width: 180px;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .home-watch-scroll-cue {
@@ -877,11 +827,8 @@ input:focus-visible {
   align-items: flex-start;
   justify-content: flex-end;
   overflow: hidden;
-  padding: 16px;
-  border: 2px solid transparent;
+  border: 0;
   border-radius: 15px;
-  color: white;
-  text-align: left;
 }
 
 .tv3-content-card {
@@ -893,81 +840,13 @@ input:focus-visible {
   align-items: flex-start;
   justify-content: flex-end;
   overflow: hidden;
-  padding: 20px;
-  border: 2px solid transparent;
+  border: 0;
   border-radius: 15px;
-  color: white;
-  text-align: left;
   transition: .2s;
 }
 
 .content-card:hover {
-  border-color: #91dfff;
   transform: translateY(-4px);
-}
-
-.poster-symbol {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  font-size: 75px;
-  font-weight: 800;
-  opacity: .27;
-}
-
-.poster-category {
-  margin-bottom: 6px;
-  padding: 5px 8px;
-  border-radius: 5px;
-  background: rgba(0,0,0,.25);
-  font-size: 10px;
-  text-transform: uppercase;
-}
-
-.poster-title {
-  position: relative;
-  z-index: 1;
-  font-size: 24px;
-  font-weight: 800;
-}
-
-.poster-description {
-  position: relative;
-  z-index: 1;
-  max-width: 240px;
-  margin-top: 6px;
-  color: rgba(255,255,255,.85);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.poster-play {
-  position: absolute;
-  top: 13px;
-  left: 13px;
-  width: 31px;
-  height: 31px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: #253950;
-  background: white;
-}
-
-.poster-purple {
-  background: linear-gradient(145deg, #303b9a, #751ca5);
-}
-
-.poster-pink {
-  background: linear-gradient(145deg, #ed648b, #8c1e7e);
-}
-
-.poster-blue {
-  background: linear-gradient(145deg, #16a7d5, #184ba4);
-}
-
-.poster-green {
-  background: linear-gradient(145deg, #64bb6a, #116a4f);
 }
 
 .tv3-footer {
