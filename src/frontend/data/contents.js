@@ -30,8 +30,11 @@ export const contents = [
   },
   {
     id: "o-show-da-luna",
+    projectId: "proj-1797504483562-7y4gu",
     title: "O Show da Luna",
     image: "/conteudos/showdaluna.png",
+    videoUrl:
+      "/api/assets/media/proj-1797504483562-7y4gu/uploads/1797504483790_show_da_luna.mp4",
     description: "Descobertas e curiosidades em grandes aventuras.",
     category: "Infantil",
     color: "poster-blue",

@@ -38,7 +38,28 @@ export const requestPlayerGeneration = (req: Request, res: Response) => {
 };
 
 export const getPlayerGenerationRequest = (req: Request, res: Response) => {
-  const request = playerAccessibilityService.getRequest(String(req.params.requestId));
+  const parseNonNegativeNumber = (value: unknown): number | undefined | null => {
+    if (value === undefined) return undefined;
+    if (typeof value !== 'string' || value.trim() === '') return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+  };
+  const currentTime = parseNonNegativeNumber(req.query.currentTime);
+  const sinceVersion = parseNonNegativeNumber(req.query.sinceVersion);
+  if (
+    currentTime === null ||
+    sinceVersion === null ||
+    (sinceVersion !== undefined && !Number.isInteger(sinceVersion))
+  ) {
+    res.status(400).json({ success: false, error: 'Parâmetros de progresso CC inválidos.' });
+    return;
+  }
+
+  const request = playerAccessibilityService.getRequest(
+    String(req.params.requestId),
+    currentTime ?? 0,
+    sinceVersion ?? 0
+  );
   if (!request) {
     return res.status(404).json({ success: false, error: 'Solicitação de geração não encontrada.' });
   }

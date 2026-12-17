@@ -49,6 +49,57 @@ function legacyResources(content) {
     };
 }
 
+function applyPartialCaptionUpdates(currentSegments, updates) {
+    const segments = new Map(currentSegments.map((segment) => [segment.id, segment]));
+    for (const update of updates) {
+        if (update.type === "segment") {
+            segments.set(update.segment.id, {
+                ...update.segment,
+                style: "sdhStyle",
+                region: "bottomCenter",
+                color: "#FFFFFF",
+            });
+        } else if (update.type === "invalidate") {
+            for (const [id, segment] of segments) {
+                if (segment.end > update.begin && segment.begin < update.end) {
+                    segments.delete(id);
+                }
+            }
+        }
+    }
+    return [...segments.values()].sort(
+        (left, right) => left.begin - right.begin || left.end - right.end
+    );
+}
+
+function createPartialCaptionData(subtitles) {
+    return {
+        metadata: { title: "Legendas parciais Whisper", language: "pt-BR" },
+        styles: {
+            sdhStyle: {
+                id: "sdhStyle",
+                fontFamily: "Noto Sans, sansSerif",
+                color: "#FFFFFF",
+                fontWeight: "medium",
+                fontSize: "70%",
+                textAlign: "center",
+                lineHeight: "130%",
+                letterSpacing: "0.05c",
+            },
+        },
+        regions: {
+            bottomCenter: {
+                id: "bottomCenter",
+                origin: "10% 70%",
+                extent: "80% 25%",
+                displayAlign: "after",
+                textAlign: "center",
+            },
+        },
+        subtitles,
+    };
+}
+
 export default function ContentPage() {
     const navigate = useNavigate();
     const location = useLocation();
@@ -59,6 +110,13 @@ export default function ContentPage() {
     const generationConfirmButtonRef = useRef(null);
     const generationDialogTriggerRef = useRef(null);
     const accessibilityActivationSequenceRef = useRef(0);
+    const partialCcRef = useRef({ requestId: null, version: 0, subtitles: [] });
+    const ccPlaybackRef = useRef({
+        requestId: null,
+        phase: "idle",
+        resumePosition: 0,
+        resumeAfterFailure: false,
+    });
 
     const profile = getActiveProfile();
 
@@ -78,6 +136,7 @@ export default function ContentPage() {
         enabled: false,
     });
     const [accessibilityActivation, setAccessibilityActivation] = useState(null);
+    const [playerReadyContentId, setPlayerReadyContentId] = useState(null);
 
     const content = contents.find((item) => item.id === contentId);
     const resources = useMemo(
@@ -122,6 +181,14 @@ export default function ContentPage() {
         setShowCaptionMenu(false);
         setAudioDescriptionState({ contentId, enabled: false });
         setAccessibilityActivation(null);
+        setPlayerReadyContentId(null);
+        partialCcRef.current = { requestId: null, version: 0, subtitles: [] };
+        ccPlaybackRef.current = {
+            requestId: null,
+            phase: "idle",
+            resumePosition: 0,
+            resumeAfterFailure: false,
+        };
     }, [contentId]);
 
     useEffect(() => {
@@ -131,6 +198,7 @@ export default function ContentPage() {
                 resources: legacyResources(content),
             });
             setCaptionMode(content?.ccUrl ? "cc" : null);
+            setPlayerReadyContentId(contentId);
             return undefined;
         }
 
@@ -149,11 +217,27 @@ export default function ContentPage() {
                         value: snapshot.resources[resource],
                     }))
                     .find((item) => item.value.state === "generating" && item.value.requestId);
+                if (activeRequest?.resource === "cc") {
+                    const video = videoRef.current;
+                    video?.pause();
+                    partialCcRef.current = {
+                        requestId: activeRequest.value.requestId,
+                        version: 0,
+                        subtitles: [],
+                    };
+                    ccPlaybackRef.current = {
+                        requestId: activeRequest.value.requestId,
+                        phase: "waiting",
+                        resumePosition: 0,
+                        resumeAfterFailure: false,
+                    };
+                }
                 setGenerationRequest(
                     activeRequest
                         ? { id: activeRequest.value.requestId, resource: activeRequest.resource }
                         : null
                 );
+                setPlayerReadyContentId(contentId);
             })
             .catch((error) => {
                 if (controller.signal.aborted) return;
@@ -163,6 +247,7 @@ export default function ContentPage() {
                 });
                 setCaptionMode(content?.ccUrl ? "cc" : null);
                 setNotice(`Não foi possível consultar os recursos do player: ${error.message}`);
+                setPlayerReadyContentId(contentId);
             });
 
         return () => controller.abort();
@@ -170,13 +255,18 @@ export default function ContentPage() {
 
     useEffect(() => {
         const video = videoRef.current;
-        if (!video || !content?.videoUrl) return;
+        if (
+            !video ||
+            !content?.videoUrl ||
+            playerReadyContentId !== contentId ||
+            ccPlaybackRef.current.phase === "waiting"
+        ) return;
 
         video.volume = 0.1;
         video.play().catch(() => {
             setNotice("Não foi possível iniciar a reprodução automática.");
         });
-    }, [contentId, content?.videoUrl]);
+    }, [contentId, content?.videoUrl, playerReadyContentId]);
 
     const goBackToCatalog = useCallback(() => {
         navigate("/tv3", {
@@ -215,7 +305,11 @@ export default function ContentPage() {
     }, [generationConfirmation]);
 
     const startGeneration = useCallback(async (resource) => {
-        if (!content?.projectId || startingResource || generationRequest) return;
+        if (
+            !content?.projectId ||
+            startingResource ||
+            (generationRequest && generationRequest.status !== "failed")
+        ) return;
 
         setStartingResource(resource);
         try {
@@ -235,7 +329,20 @@ export default function ContentPage() {
             }
 
             const video = videoRef.current;
-            if (video && Number.isFinite(video.currentTime)) {
+            if (resource === "cc") {
+                partialCcRef.current = {
+                    requestId: result.request.id,
+                    version: 0,
+                    subtitles: [],
+                };
+                ccPlaybackRef.current = {
+                    requestId: result.request.id,
+                    phase: "waiting",
+                    resumePosition: video && Number.isFinite(video.currentTime) ? video.currentTime : 0,
+                    resumeAfterFailure: Boolean(video && !video.paused),
+                };
+                video?.pause();
+            } else if (video && Number.isFinite(video.currentTime)) {
                 video.currentTime = Math.max(0, video.currentTime - 3);
             }
 
@@ -254,7 +361,7 @@ export default function ContentPage() {
                     },
                 },
             }));
-            setGenerationRequest({ id: result.request.id, resource });
+            setGenerationRequest({ id: result.request.id, resource, status: "processing" });
         } catch (error) {
             setResourceSnapshot((current) => ({
                 contentId,
@@ -282,17 +389,110 @@ export default function ContentPage() {
         let timer;
         let consecutiveErrors = 0;
 
+        function stopCcPlaybackAfterFailure() {
+            const playback = ccPlaybackRef.current;
+            if (generationRequest.resource !== "cc" || playback.requestId !== generationRequest.id) return;
+
+            const video = videoRef.current;
+            if (playback.phase === "waiting") {
+                if (video) {
+                    video.currentTime = playback.resumePosition;
+                    if (playback.resumeAfterFailure) {
+                        video.play().catch(() => {
+                            setNotice("Não foi possível retomar a reprodução após a falha da geração.");
+                        });
+                    }
+                }
+            } else {
+                video?.pause();
+            }
+            playback.phase = "idle";
+        }
+
+        function synchronizeCcPlayback(request) {
+            const playback = ccPlaybackRef.current;
+            if (request.resource !== "cc" || playback.requestId !== request.id) return;
+
+            const video = videoRef.current;
+            if (!video) return;
+
+            const safeToStart = request.status === "completed" || request.safeToStart === true;
+            const safeToContinue = request.status === "completed" || request.safeToContinue === true;
+            if (playback.phase === "waiting" && safeToStart) {
+                video.pause();
+                video.currentTime = 0;
+                playback.phase = "playing";
+                setCaptionMode("cc");
+                recordAccessibilityActivation("cc");
+                window.requestAnimationFrame(() => {
+                    if (!cancelled) {
+                        video.play().catch(() => {
+                            setNotice("Não foi possível iniciar a reprodução com legendas.");
+                        });
+                    }
+                });
+            } else if (playback.phase === "playing" && !safeToContinue) {
+                video.pause();
+                playback.phase = "safety-paused";
+            } else if (playback.phase === "safety-paused" && safeToStart) {
+                playback.phase = "playing";
+                video.play().catch(() => {
+                    setNotice("Não foi possível retomar a reprodução com legendas.");
+                });
+            }
+        }
+
         async function pollRequest() {
             try {
-                const { request } = await getPlayerGenerationRequest(generationRequest.id);
+                const video = videoRef.current;
+                const playback = ccPlaybackRef.current;
+                const currentTime =
+                    generationRequest.resource === "cc" &&
+                    playback.requestId === generationRequest.id &&
+                    playback.phase === "waiting"
+                        ? 0
+                        : video?.currentTime || 0;
+                if (partialCcRef.current.requestId !== generationRequest.id) {
+                    partialCcRef.current = {
+                        requestId: generationRequest.id,
+                        version: 0,
+                        subtitles: [],
+                    };
+                }
+                const { request } = await getPlayerGenerationRequest(
+                    generationRequest.id,
+                    currentTime,
+                    partialCcRef.current.version
+                );
                 if (cancelled) return;
                 consecutiveErrors = 0;
+
+                let partialCaptionData;
+                if (request.resource === "cc") {
+                    const partialState = partialCcRef.current;
+                    partialState.subtitles = applyPartialCaptionUpdates(
+                        partialState.subtitles,
+                        request.partialUpdates || []
+                    );
+                    partialState.version = Math.max(
+                        partialState.version,
+                        request.partialVersion || 0
+                    );
+                    if (partialState.subtitles.length > 0) {
+                        partialCaptionData = createPartialCaptionData(partialState.subtitles);
+                    }
+                    synchronizeCcPlayback(request);
+                }
 
                 if (request.status === "completed") {
                     const snapshot = await getPlayerAccessibility(contentId);
                     if (cancelled) return;
                     setResourceSnapshot({ contentId, resources: snapshot.resources });
-                    if (generationRequest.resource === "cc" && snapshot.resources.cc.state === "available") {
+                    if (
+                        generationRequest.resource === "cc" &&
+                        snapshot.resources.cc.state === "available" &&
+                        ccPlaybackRef.current.phase !== "playing"
+                    ) {
                         setCaptionMode("cc");
                         recordAccessibilityActivation("cc");
                     }
@@ -312,6 +512,9 @@ export default function ContentPage() {
                                 ? current.resources
                                 : legacyResources(content)),
                             [generationRequest.resource]: {
+                                    ...(current.contentId === contentId && current.resources
+                                        ? current.resources[generationRequest.resource]
+                                        : {}),
                                 state: "failed",
                                 canGenerate: true,
                                 requestId: request.id,
@@ -320,6 +523,7 @@ export default function ContentPage() {
                         },
                     }));
                     setNotice(request.error || request.statusMessage || "A geração falhou. Você pode tentar novamente.");
+                    stopCcPlaybackAfterFailure();
                     setGenerationRequest(null);
                     return;
                 }
@@ -336,6 +540,9 @@ export default function ContentPage() {
                             requestId: request.id,
                             progressPercent: request.progressPercent,
                             statusMessage: request.statusMessage,
+                            ...(request.resource === "cc"
+                                ? { partialCaptionData: partialCaptionData || null }
+                                : {}),
                         },
                     },
                 }));
@@ -351,12 +558,16 @@ export default function ContentPage() {
                                 ? current.resources
                                 : legacyResources(content)),
                             [generationRequest.resource]: {
+                                    ...(current.contentId === contentId && current.resources
+                                        ? current.resources[generationRequest.resource]
+                                        : {}),
                                 state: "failed",
                                 canGenerate: true,
                                 statusMessage: error.message,
                             },
                         },
                     }));
+                    stopCcPlaybackAfterFailure();
                     setGenerationRequest(null);
                     return;
                 }
@@ -553,6 +764,13 @@ export default function ContentPage() {
 
     function playFromStart() {
         if (!videoRef.current) return;
+        if (
+            ccPlaybackRef.current.phase === "waiting" ||
+            ccPlaybackRef.current.phase === "safety-paused"
+        ) {
+            setNotice("A reprodução está pausada para manter a sincronização das legendas.");
+            return;
+        }
 
         videoRef.current.currentTime = 0;
 
@@ -570,7 +788,10 @@ export default function ContentPage() {
     const ccCaptionData =
         ccResource.captionData && Object.keys(ccResource.captionData).length > 0
             ? ccResource.captionData
-            : undefined;
+            : ccResource.partialCaptionData?.subtitles?.length
+                ? ccResource.partialCaptionData
+                : undefined;
+    const ccRenderable = ccAvailable || Boolean(ccCaptionData);
 
     if (!content) {
         return (
@@ -639,7 +860,6 @@ export default function ContentPage() {
                 <video
                 ref={videoRef}
                 className="content-video"
-                autoPlay
                 muted
                 preload="metadata"
                 playsInline
@@ -656,7 +876,7 @@ export default function ContentPage() {
                 Seu navegador não suporta a reprodução de vídeos.
                 </video>
 
-                {captionMode === "cc" && ccAvailable && (
+                {captionMode === "cc" && ccRenderable && (
                 <IMSCRenderer
                     captionUrl={ccResource.captionUrl}
                     captionData={ccCaptionData}
@@ -717,9 +937,9 @@ export default function ContentPage() {
                             startingResource === "cc"
                         }
                         className={
-                        ccAvailable && captionMode === "cc" ? "caption-option selected" : "caption-option"
+                        ccCaptionData && captionMode === "cc" ? "caption-option selected" : "caption-option"
                         }
-                        aria-pressed={ccAvailable && captionMode === "cc"}
+                        aria-pressed={Boolean(ccCaptionData) && captionMode === "cc"}
                         onClick={() =>
                             ccAvailable
                                 ? selectCaptionMode("cc")
@@ -929,7 +1149,9 @@ export default function ContentPage() {
                     </div>
 
                     <p className="generation-dialog-note" id="generation-dialog-note">
-                        O vídeo continuará em reprodução e retrocederá alguns segundos para dar tempo ao processamento.
+                        {generationConfirmation === "cc"
+                            ? "O vídeo aguardará em segundo plano até haver legendas suficientes e então começará do início com CC."
+                            : "O vídeo continuará em reprodução e retrocederá alguns segundos para dar tempo ao processamento."}
                     </p>
 
                     <div className="generation-dialog-warning">

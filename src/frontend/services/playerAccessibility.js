@@ -29,9 +29,18 @@ export function requestPlayerGeneration(contentId, resource) {
   );
 }
 
-export function getPlayerGenerationRequest(requestId, signal) {
+export function getPlayerGenerationRequest(
+  requestId,
+  currentTime = 0,
+  sinceVersion = 0,
+  signal
+) {
+  const query = new URLSearchParams({
+    currentTime: String(currentTime),
+    sinceVersion: String(sinceVersion),
+  });
   return requestJson(
-    `/api/player/requests/${encodeURIComponent(requestId)}`,
+    `/api/player/requests/${encodeURIComponent(requestId)}?${query}`,
     { signal }
   );
 }

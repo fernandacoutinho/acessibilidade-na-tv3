@@ -11,6 +11,7 @@ import { pluginManager } from '../plugins/PluginManager';
 import { assetService } from '../services/assetService';
 import { projectService } from '../services/projectService';
 import { execSync } from 'child_process';
+import { applyWhisperPartialUpdate, type WhisperPartialUpdate } from './whisperProgress';
 
 const DEPENDENCY_POLL_MS = 100;
 
@@ -273,6 +274,9 @@ class TaskManager {
         projectName: projectTitle,
         signal,
         taskId: id,
+        onPartialUpdate: (update: WhisperPartialUpdate) => {
+          if (task.status !== 'cancelled') applyWhisperPartialUpdate(task, update);
+        },
         onRegisterChildProcess: (child: any) => {
           if (child && child.pid) {
             const set = this.activeProcesses.get(id) || new Set();

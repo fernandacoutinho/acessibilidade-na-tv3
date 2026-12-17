@@ -8,6 +8,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { localStorageManager } from '../../backend/storage/localStorage';
 import { parseAssContent, convertAssToTTMLDoc } from '../../backend/utils/assParser';
+import { parseWhisperPartialUpdate } from '../../backend/jobs/whisperProgress';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -106,6 +107,25 @@ export class WhisperAsrPlugin implements PluginContract {
 
         let outData = '';
         let errData = '';
+        let stderrBuffer = '';
+
+        const handleStderrLine = (rawLine: string) => {
+          const line = rawLine.trim();
+          if (!line) return;
+          logs.push(line);
+
+          const partialUpdate = parseWhisperPartialUpdate(line);
+          if (partialUpdate && typeof options.onPartialUpdate === 'function') {
+            options.onPartialUpdate(partialUpdate);
+          }
+
+          const matchPercent = line.match(/^\[(\d+)%\]\s*(.*)$/);
+          if (matchPercent) {
+            const pct = parseInt(matchPercent[1], 10);
+            const msg = matchPercent[2];
+            onProgress?.(pct, msg);
+          }
+        };
 
         child.stdout.on('data', (chunk: Buffer | string) => {
           outData += chunk.toString();
@@ -114,16 +134,9 @@ export class WhisperAsrPlugin implements PluginContract {
         child.stderr.on('data', (chunk: Buffer | string) => {
           const str = chunk.toString();
           errData += str;
-          const lines = str.split(/\r?\n/).map((l: string) => l.trim()).filter(Boolean);
-          for (const line of lines) {
-            logs.push(line);
-            const matchPercent = line.match(/^\[(\d+)%\]\s*(.*)$/);
-            if (matchPercent) {
-              const pct = parseInt(matchPercent[1], 10);
-              const msg = matchPercent[2];
-              onProgress?.(pct, msg);
-            }
-          }
+          const lines = `${stderrBuffer}${str}`.split(/\r?\n/);
+          stderrBuffer = lines.pop() || '';
+          lines.forEach(handleStderrLine);
         });
 
         child.on('error', (err: Error) => {
@@ -132,6 +145,7 @@ export class WhisperAsrPlugin implements PluginContract {
         });
 
         child.on('close', (code: number | null) => {
+          handleStderrLine(stderrBuffer);
           if (code === 0) {
             resolve(outData);
           } else {

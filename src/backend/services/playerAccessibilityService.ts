@@ -45,6 +45,7 @@ interface PlayerGenerationRequest {
   contentId: string;
   projectId: string;
   resource: PlayerResourceName;
+  taskId?: string;
   status: GenerationStatus;
   progressPercent: number;
   statusMessage: string;
@@ -62,6 +63,47 @@ interface PlayerContext {
   project: NonNullable<ReturnType<typeof projectService.getProject>>;
   video: Asset;
   assets: Asset[];
+}
+
+export function getCcSafetyMarginSeconds(): number {
+  const configured = process.env.PLAYER_CC_SAFETY_MARGIN_SECONDS;
+  if (configured === undefined || configured.trim() === '') return 60;
+
+  const margin = Number(configured);
+  if (!Number.isFinite(margin) || margin <= 0) {
+    throw new Error('PLAYER_CC_SAFETY_MARGIN_SECONDS deve ser um número maior que zero.');
+  }
+  return margin;
+}
+
+export function getCcPlaybackWindow(
+  processedUntilSeconds: number,
+  currentTime: number,
+  completed: boolean,
+  safetyMarginSeconds = getCcSafetyMarginSeconds()
+) {
+  if (
+    !Number.isFinite(processedUntilSeconds) ||
+    processedUntilSeconds < 0 ||
+    !Number.isFinite(currentTime) ||
+    currentTime < 0 ||
+    !Number.isFinite(safetyMarginSeconds) ||
+    safetyMarginSeconds <= 0
+  ) {
+    throw new Error('Dados inválidos para calcular a margem de reprodução CC.');
+  }
+
+  const marginSeconds = processedUntilSeconds - currentTime;
+  const pauseMarginSeconds = safetyMarginSeconds / 2;
+  return {
+    processedUntilSeconds,
+    currentTime,
+    safetyMarginSeconds,
+    pauseMarginSeconds,
+    marginSeconds,
+    safeToStart: completed || marginSeconds >= safetyMarginSeconds,
+    safeToContinue: completed || marginSeconds >= pauseMarginSeconds,
+  };
 }
 
 const isRecord = (value: unknown): value is Record<string, any> =>
@@ -215,9 +257,9 @@ class PlayerAccessibilityService {
     return { alreadyAvailable: false, request: this.publicRequest(request) };
   }
 
-  public getRequest(requestId: string) {
+  public getRequest(requestId: string, currentTime = 0, sinceVersion = 0) {
     const request = this.requests.get(requestId);
-    return request ? this.publicRequest(request) : undefined;
+    return request ? this.publicRequest(request, currentTime, sinceVersion) : undefined;
   }
 
   private resolveContext(contentId: string): PlayerContext {
@@ -521,6 +563,7 @@ class PlayerAccessibilityService {
           'whisper-asr',
           { modelSize: 'small' }
         );
+      request.taskId = task.id;
       await this.waitForTask(request, task.id, 0, 100);
       if (task.status !== 'completed' || !this.findValidCcAsset(this.resolveContext(request.contentId))) {
         throw new Error(task.error || 'A legenda gerada não foi persistida como um recurso utilizável.');
@@ -687,7 +730,15 @@ class PlayerAccessibilityService {
     if (this.activeRequests.get(key) === request.id) this.activeRequests.delete(key);
   }
 
-  private publicRequest(request: PlayerGenerationRequest) {
+  private publicRequest(
+    request: PlayerGenerationRequest,
+    currentTime = 0,
+    sinceVersion = 0
+  ) {
+    const task = request.taskId ? taskManager.getTask(request.taskId) : undefined;
+    const partialOutput = request.resource === 'cc' ? task?.partialSubtitleOutput : undefined;
+    const completed = request.status === 'completed' || task?.status === 'completed';
+
     return {
       id: request.id,
       contentId: request.contentId,
@@ -697,6 +748,18 @@ class PlayerAccessibilityService {
       statusMessage: request.statusMessage,
       ...(request.error ? { error: request.error } : {}),
       createdAt: request.createdAt,
+      ...(request.resource === 'cc'
+        ? {
+            partialVersion: partialOutput?.version ?? 0,
+            partialUpdates:
+              partialOutput?.updates.filter((update) => update.version > sinceVersion) ?? [],
+            ...getCcPlaybackWindow(
+              partialOutput?.processedUntilSeconds ?? 0,
+              currentTime,
+              Boolean(completed)
+            ),
+          }
+        : {}),
     };
   }
 

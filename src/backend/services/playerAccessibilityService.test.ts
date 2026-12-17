@@ -1,12 +1,23 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  getCcPlaybackWindow,
   getUsableAudioSegments,
   hasCwiCaptionData,
   hasTimedSubtitleData,
 } from './playerAccessibilityService';
 
 describe('player accessibility resource validation', () => {
+  it('starts and pauses CC playback using the configured safety margin', () => {
+    const initial = getCcPlaybackWindow(120, 0, false, 60);
+    assert.equal(initial.safeToStart, true);
+    assert.equal(initial.safeToContinue, true);
+    assert.equal(getCcPlaybackWindow(120, 50, false, 60).marginSeconds, 70);
+    assert.equal(getCcPlaybackWindow(120, 91, false, 60).safeToContinue, false);
+    assert.equal(getCcPlaybackWindow(120, 61, false, 60).safeToStart, false);
+    assert.equal(getCcPlaybackWindow(30, 0, true, 60).safeToStart, true);
+  });
+
   it('accepts timed Whisper subtitle data and rejects invalid timings', () => {
     assert.equal(
       hasTimedSubtitleData({

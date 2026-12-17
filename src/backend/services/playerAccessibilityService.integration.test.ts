@@ -75,6 +75,12 @@ describe('player accessibility generation workflow', () => {
       pluginManager.executeCapability = async (capability, inputAssets, options, preferredPluginId) => {
         calls.push({ capability, inputAssetIds: inputAssets.map((asset) => asset.id) });
         if (capability === 'subtitle.generate_cc') {
+          options.onPartialUpdate?.({
+            type: 'segment',
+            begin: 0,
+            end: 70,
+            text: 'Legenda parcial de teste.',
+          });
           await new Promise((resolve) => setTimeout(resolve, 150));
           return {
             pluginId: 'whisper-asr',
@@ -236,6 +242,27 @@ describe('player accessibility generation workflow', () => {
           .filter((task) => task.capability === 'subtitle.generate_cc').length,
         1
       );
+      for (let attempt = 0; attempt < 20 && !activeCcTask.partialSubtitleOutput?.segments.length; attempt += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      const partialRequest = playerAccessibilityService.getRequest(ccRequestId, 0, 0);
+      assert.equal(partialRequest?.processedUntilSeconds, 70);
+      assert.equal(partialRequest?.safeToStart, true);
+      assert.equal(partialRequest?.safeToContinue, true);
+      assert.deepEqual(partialRequest?.partialUpdates?.[0], {
+        version: 1,
+        type: 'segment',
+        segment: {
+          id: `${activeCcTask.id}-partial-1`,
+          begin: 0,
+          end: 70,
+          text: 'Legenda parcial de teste.',
+        },
+      });
+      const unsafeWindow = playerAccessibilityService.getRequest(ccRequestId, 41, 1);
+      assert.equal(unsafeWindow?.marginSeconds, 29);
+      assert.equal(unsafeWindow?.safeToContinue, false);
+      assert.deepEqual(unsafeWindow?.partialUpdates, []);
       await waitForStatus(ccRequestId, 'completed');
       assert.equal(playerAccessibilityService.getResources('scooby-doo').resources.cc.state, 'available');
       assert.ok(activeCcTask.inputAssetIds.includes(videoAssetId));
