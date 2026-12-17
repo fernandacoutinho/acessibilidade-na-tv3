@@ -4,7 +4,7 @@ Protótipo de player de vídeo com recursos de acessibilidade e pipelines locais
 
 - Legendas convencionais com faster-whisper.
 - Roteiro de audiodescrição com Gemma via Ollama.
-- Áudio de audiodescrição com Chatterbox TTS local.
+- Áudio de audiodescrição com Piper TTS local; Chatterbox está disponível como alternativa opcional.
 - Exibição de arquivos CWI existentes; a geração de CWI está desativada.
 
 ## Executar localmente
@@ -19,8 +19,9 @@ npm run setup:python
 npm run dev:all
 ```
 
-O Ollama e o modelo Gemma precisam estar instalados para gerar roteiros AD. A síntese de voz
-Chatterbox é opcional e usa um ambiente Python separado, preparado com `npm run setup:chatterbox`.
+O Ollama e o modelo Gemma precisam estar instalados para gerar roteiros AD. O Piper usa o ambiente
+Python principal; o modelo de voz pt-BR está incluído no projeto. O Chatterbox é opcional e usa um
+ambiente Python separado, preparado com `npm run setup:chatterbox`.
 
-O player em `src/frontend` ainda usa conteúdo de demonstração; ele não está conectado às APIs dos
-pipelines.
+O player TV 3.0 em `src/frontend` consulta a API para os recursos de acessibilidade dos conteúdos e
+permite solicitar geração de CC e AD. CWI pode ser exibida quando já existe, mas não é gerada.

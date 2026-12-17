@@ -43,6 +43,7 @@ const MODEL_PATH = path.resolve(
   __dirname,
   '../../../pt_BR-cadu-medium.onnx'
 );
+const CONFIG_PATH = path.join(__dirname, 'pt_BR-cadu-medium.onnx.json');
 
 export const PIPER_SETUP_HINT =
   'Ambiente do Python não encontrado. Verifique a instalação do Piper no .venv ou defina PIPER_PYTHON.';
@@ -117,6 +118,20 @@ export class PiperTTSPlugin implements PluginContract {
 
     if (!fs.existsSync(MODEL_PATH)) {
       const error = `Modelo Piper não encontrado: ${MODEL_PATH}`;
+
+      logs.push(`[ERRO] ${error}`);
+
+      return {
+        success: false,
+        executionTimeMs: Date.now() - startTime,
+        logs,
+        producedAssets: [],
+        error,
+      };
+    }
+
+    if (!fs.existsSync(CONFIG_PATH)) {
+      const error = `Configuração do modelo Piper não encontrada: ${CONFIG_PATH}`;
 
       logs.push(`[ERRO] ${error}`);
 
@@ -310,6 +325,8 @@ export class PiperTTSPlugin implements PluginContract {
       jobsPath,
       '--model',
       MODEL_PATH,
+      '--config',
+      CONFIG_PATH,
       '--device',
       device,
     ];

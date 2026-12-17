@@ -100,13 +100,17 @@ def encode_mp3(
     )
 
 
-def load_model(model_path: str, device: str):
+def load_model(model_path: str, config_path: str, device: str):
     from piper import PiperVoice
 
     use_cuda = device == 'cuda'
 
     try:
-        voice = PiperVoice.load(model_path, use_cuda=use_cuda)
+        voice = PiperVoice.load(
+            model_path,
+            config_path=config_path,
+            use_cuda=use_cuda,
+        )
         return voice, 'cuda' if use_cuda else 'cpu'
     except Exception as err:
         if not use_cuda:
@@ -116,7 +120,11 @@ def load_model(model_path: str, device: str):
             event='log',
             message=f'GPU indisponível para o Piper ({err}); usando CPU.'
         )
-        voice = PiperVoice.load(model_path, use_cuda=False)
+        voice = PiperVoice.load(
+            model_path,
+            config_path=config_path,
+            use_cuda=False,
+        )
         return voice, 'cpu'
 
 
@@ -173,8 +181,8 @@ def synthesize(voice, job: dict) -> dict:
 class Synthesizer:
     """Mantém o modelo Piper carregado durante toda a síntese em lote."""
 
-    def __init__(self, model_path: str, device: str):
-        self.voice, self.device = load_model(model_path, device)
+    def __init__(self, model_path: str, config_path: str, device: str):
+        self.voice, self.device = load_model(model_path, config_path, device)
 
     def run_batch(self, jobs: list) -> None:
         for job in jobs:
@@ -192,12 +200,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description='Piper TTS Worker')
     parser.add_argument('--jobs', required=True, help='Arquivo JSON com os blocos a sintetizar')
     parser.add_argument('--model', required=True, help='Caminho do modelo Piper (.onnx)')
+    parser.add_argument('--config', required=True, help='Caminho da configuração do modelo Piper (.json)')
     parser.add_argument('--device', default='cpu', choices=['cpu', 'cuda'])
     args = parser.parse_args()
 
     try:
         emit(event='loading')
-        synth = Synthesizer(args.model, args.device)
+        synth = Synthesizer(args.model, args.config, args.device)
         emit(event='loaded', device=synth.device)
     except Exception as err:
         emit(event='fatal', error=f'Falha ao carregar o Piper: {err}')
