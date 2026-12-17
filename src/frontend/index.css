@@ -2021,7 +2021,7 @@ input:focus-visible {
 
 .caption-menu {
   display: flex;
-  width: 220px;
+  width: 250px;
   flex-direction: column;
   padding: 13px 15px;
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -2057,8 +2057,117 @@ input:focus-visible {
   color: #83d9ff;
 }
 
+.caption-option:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.caption-option-status {
+  display: block;
+  margin-top: 3px;
+  color: #b7c5d3;
+  font-size: 11px;
+  font-weight: 400;
+}
+
 .caption-option.selected {
   font-weight: 700;
+}
+
+.generation-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(8, 15, 25, 0.62);
+}
+
+.generation-dialog {
+  width: min(100%, 430px);
+  padding: 25px 24px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 9px;
+  color: #fff;
+  background: #43566f;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.4);
+  text-align: center;
+}
+
+.generation-dialog-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.generation-dialog-question {
+  margin: 2px 0 10px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.generation-dialog-actions {
+  width: min(100%, 172px);
+  display: grid;
+  gap: 5px;
+  margin: 0 auto;
+}
+
+.generation-dialog-actions button {
+  min-height: 29px;
+  border: 0;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.generation-dialog-confirm {
+  color: #43566f;
+  background: #fff;
+}
+
+.generation-dialog-confirm:focus-visible {
+  outline: 2px solid #53b9ff;
+  outline-offset: 2px;
+}
+
+.generation-dialog-cancel {
+  color: #fff;
+  background: #8d8d8d;
+}
+
+.generation-dialog-cancel:hover {
+  background: #777;
+}
+
+.generation-dialog-note {
+  max-width: 290px;
+  margin: 12px auto 10px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.generation-dialog-warning {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 19px;
+  font-size: 9px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.generation-dialog-warning span {
+  flex: 1;
+}
+
+@media (max-width: 480px) {
+  .generation-dialog {
+    padding: 22px 18px 11px;
+  }
 }
 
 .caption-option.selected svg {

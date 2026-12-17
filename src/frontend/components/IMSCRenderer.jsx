@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import imsc from "imsc/dist/imsc.all.min.js";
 
-export default function IMSCRenderer({ captionUrl, videoRef }) {
+export default function IMSCRenderer({ captionUrl, captionData, videoRef }) {
   const subtitlesContainerRef = useRef(null);
   const ttmlDocRef = useRef(null);
 
@@ -13,7 +13,7 @@ export default function IMSCRenderer({ captionUrl, videoRef }) {
     if (!video || !container) return;
 
     // Limpa as legendas quando não houver arquivo selecionado.
-    if (!captionUrl) {
+    if (!captionUrl && !captionData) {
       container.innerHTML = "";
       ttmlDocRef.current = null;
       return;
@@ -23,11 +23,47 @@ export default function IMSCRenderer({ captionUrl, videoRef }) {
 
     // Renderiza a legenda correspondente ao tempo atual do vídeo.
     const renderCaptions = () => {
-      if (!ttmlDocRef.current || !isMounted) return;
+      if (!isMounted) return;
 
       try {
         const currentTime = video.currentTime;
 
+        if (Array.isArray(captionData?.subtitles)) {
+          const subtitle = captionData.subtitles.find(
+            (item) =>
+              Number.isFinite(item.begin) &&
+              Number.isFinite(item.end) &&
+              currentTime >= item.begin &&
+              currentTime <= item.end
+          );
+          container.replaceChildren();
+
+          if (!subtitle) return;
+
+          const style = captionData.styles?.[subtitle.style] || {};
+          const caption = document.createElement("div");
+          caption.textContent = subtitle.text || "";
+          Object.assign(caption.style, {
+            position: "absolute",
+            right: "10%",
+            bottom: "6%",
+            left: "10%",
+            padding: "0.35em 0.6em",
+            color: style.color || subtitle.color || "#FFFFFF",
+            background: "rgba(0, 0, 0, 0.82)",
+            fontFamily: style.fontFamily || "sans-serif",
+            fontSize: style.fontSize === "70%" ? "min(3vw, 2rem)" : style.fontSize || "1.5rem",
+            fontWeight: style.fontWeight || "600",
+            lineHeight: style.lineHeight || "1.3",
+            letterSpacing: style.letterSpacing || "normal",
+            textAlign: style.textAlign || "center",
+            whiteSpace: "pre-line",
+          });
+          container.appendChild(caption);
+          return;
+        }
+
+        if (!ttmlDocRef.current) return;
         const isd = imsc.generateISD(
           ttmlDocRef.current,
           currentTime
@@ -47,6 +83,12 @@ export default function IMSCRenderer({ captionUrl, videoRef }) {
     // Carrega e interpreta o arquivo TTML.
     const loadCaptions = async () => {
       try {
+        if (captionData) {
+          ttmlDocRef.current = null;
+          renderCaptions();
+          return;
+        }
+
         const response = await fetch(captionUrl);
 
         if (!response.ok) {
@@ -80,9 +122,9 @@ export default function IMSCRenderer({ captionUrl, videoRef }) {
       video.removeEventListener("seeked", renderCaptions);
 
       ttmlDocRef.current = null;
-      container.innerHTML = "";
+      container.replaceChildren();
     };
-  }, [captionUrl, videoRef]);
+  }, [captionData, captionUrl, videoRef]);
 
   return (
     <div

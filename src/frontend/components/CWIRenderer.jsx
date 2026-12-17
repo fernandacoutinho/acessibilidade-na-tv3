@@ -79,7 +79,7 @@ function getWordMotion(word, currentTime, fontSize) {
   };
 }
 
-export default function CWIRenderer({ captionUrl, videoRef }) {
+export default function CWIRenderer({ captionUrl, captionData, videoRef }) {
   const [cwiData, setCwiData] = useState(null);
   const [currentTime, setCurrentTime] = useState(0);
 
@@ -89,6 +89,11 @@ export default function CWIRenderer({ captionUrl, videoRef }) {
 
     async function loadCaptions() {
       setCwiData(null);
+
+      if (captionData && Array.isArray(captionData.captions)) {
+        setCwiData(captionData);
+        return;
+      }
 
       if (!captionUrl) return;
 
@@ -120,7 +125,7 @@ export default function CWIRenderer({ captionUrl, videoRef }) {
     return () => {
       cancelled = true;
     };
-  }, [captionUrl]);
+  }, [captionData, captionUrl]);
 
   // Sincroniza o tempo com o vídeo.
   useEffect(() => {

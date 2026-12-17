@@ -25,7 +25,7 @@ Na raiz do projeto:
 
 ```powershell
 npm install
-Copy-Item .env.example .env
+Copy-Item .env.example .env (ou cp .env.example .env)
 npm run setup:python
 ```
 

@@ -1,6 +1,7 @@
 export const contents = [
   {
     id: "scooby-doo",
+    projectId: "proj-1797469525325-zihoc",
     title: "Scooby-Doo",
     image: "/conteudos/scoobydoo.png",
     videoUrl: "/videos/scooby-doo.mp4",

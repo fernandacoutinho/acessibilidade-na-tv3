@@ -48,13 +48,14 @@ export function markItemSynthesized(
   item: any,
   audioFileName: string,
   duration: number,
-  voice: string
+  voice: string,
+  audioUrl = `/outputs/${audioFileName}`
 ): void {
   const index = allItems.findIndex((it) => it.id === item.id);
   if (index === -1) return;
   allItems[index] = {
     ...allItems[index],
-    audioUrl: `/outputs/${audioFileName}`,
+    audioUrl,
     audioDuration: duration,
     // Áudio novo começa na velocidade normal, e o bloco passa a ter o tamanho dele
     audioSpeed: undefined,

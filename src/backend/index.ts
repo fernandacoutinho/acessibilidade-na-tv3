@@ -5,7 +5,7 @@
  * - Express REST API
  * - Autenticação por Passphrase
  * - Gestão de Projetos & Assets Isolados
- * - Plugins locais: Whisper, Gemma/Ollama e Chatterbox
+ * - Plugins locais: Whisper, Gemma/Ollama, Chatterbox e Piper
  * - Fila de Tarefas Assíncronas (/api/tasks)
  */
 
@@ -17,12 +17,14 @@ import { pluginManager } from './plugins/PluginManager';
 import { createAIAudioDescriptionPlugins } from '../plugins/ai-audio-description';
 import { WhisperAsrPlugin } from '../plugins/whisper-asr';
 import { ChatterboxTTSPlugin } from '../plugins/chatterbox-tts';
+import { PiperTTSPlugin } from '../plugins/piper-tts';
 import { localStorageManager } from './storage/localStorage';
 import authRoutes from './routes/authRoutes';
 import projectRoutes from './routes/projectRoutes';
 import assetRoutes from './routes/assetRoutes';
 import taskRoutes from './routes/taskRoutes';
 import pluginRoutes from './routes/pluginRoutes';
+import playerRoutes from './routes/playerRoutes';
 
 dotenv.config();
 
@@ -46,6 +48,7 @@ if (BASE_PATH) {
 createAIAudioDescriptionPlugins().forEach((plugin) => pluginManager.register(plugin));
 pluginManager.register(new WhisperAsrPlugin());
 pluginManager.register(new ChatterboxTTSPlugin());
+pluginManager.register(new PiperTTSPlugin());
 
 // Rotas de API Unificadas
 const apiRouter = express.Router();
@@ -54,6 +57,7 @@ apiRouter.use('/projects', projectRoutes);
 apiRouter.use('/assets', assetRoutes);
 apiRouter.use('/tasks', taskRoutes);
 apiRouter.use('/plugins', pluginRoutes);
+apiRouter.use('/player', playerRoutes);
 
 // Endpoint de Status do Servidor e Plugins Registrados
 apiRouter.get('/health', (req, res) => {
