@@ -14,6 +14,7 @@ import { getActiveProfile } from "../utils/profileStorage";
 import { contents } from "../data/contents";
 import IMSCRenderer from "../components/IMSCRenderer";
 import CWIRenderer from "../components/CWIRenderer";
+import InteractivePlayerCards from "../components/InteractivePlayerCards";
 import { useBackShortcut } from "../hooks/useBackShortcut";
 import { useAccessibilityShortcuts } from "../hooks/useAccessibilityShortcuts";
 import {
@@ -57,6 +58,7 @@ export default function ContentPage() {
     const generationDialogRef = useRef(null);
     const generationConfirmButtonRef = useRef(null);
     const generationDialogTriggerRef = useRef(null);
+    const accessibilityActivationSequenceRef = useRef(0);
 
     const profile = getActiveProfile();
 
@@ -75,6 +77,7 @@ export default function ContentPage() {
         contentId,
         enabled: false,
     });
+    const [accessibilityActivation, setAccessibilityActivation] = useState(null);
 
     const content = contents.find((item) => item.id === contentId);
     const resources = useMemo(
@@ -87,6 +90,26 @@ export default function ContentPage() {
     const audioDescriptionEnabled =
         audioDescriptionState.contentId === contentId &&
         audioDescriptionState.enabled;
+    const activeAccessibilityResource = audioDescriptionEnabled
+        ? "ad"
+        : captionMode;
+
+    const recordAccessibilityActivation = useCallback((resource) => {
+        accessibilityActivationSequenceRef.current += 1;
+        setAccessibilityActivation({
+            id: accessibilityActivationSequenceRef.current,
+            resource,
+        });
+    }, []);
+
+    const toggleAudioDescription = useCallback(() => {
+        const activating = !audioDescriptionEnabled;
+        setAudioDescriptionState({
+            contentId,
+            enabled: activating,
+        });
+        if (activating) recordAccessibilityActivation("ad");
+    }, [audioDescriptionEnabled, contentId, recordAccessibilityActivation]);
 
     const previousTab = location.state?.fromTab || "Guia de conteúdos";
 
@@ -98,6 +121,7 @@ export default function ContentPage() {
         setCaptionMode(null);
         setShowCaptionMenu(false);
         setAudioDescriptionState({ contentId, enabled: false });
+        setAccessibilityActivation(null);
     }, [contentId]);
 
     useEffect(() => {
@@ -199,9 +223,13 @@ export default function ContentPage() {
             if (result.alreadyAvailable) {
                 const snapshot = await getPlayerAccessibility(contentId);
                 setResourceSnapshot({ contentId, resources: snapshot.resources });
-                if (resource === "cc") setCaptionMode("cc");
+                if (resource === "cc") {
+                    setCaptionMode("cc");
+                    recordAccessibilityActivation("cc");
+                }
                 if (resource === "ad") {
                     setAudioDescriptionState({ contentId, enabled: true });
+                    recordAccessibilityActivation("ad");
                 }
                 return;
             }
@@ -245,7 +273,7 @@ export default function ContentPage() {
         } finally {
             setStartingResource(null);
         }
-    }, [content, contentId, generationRequest, startingResource]);
+    }, [content, contentId, generationRequest, recordAccessibilityActivation, startingResource]);
 
     useEffect(() => {
         if (!generationRequest?.id) return undefined;
@@ -266,9 +294,11 @@ export default function ContentPage() {
                     setResourceSnapshot({ contentId, resources: snapshot.resources });
                     if (generationRequest.resource === "cc" && snapshot.resources.cc.state === "available") {
                         setCaptionMode("cc");
+                        recordAccessibilityActivation("cc");
                     }
                     if (generationRequest.resource === "ad" && snapshot.resources.ad.state === "available") {
                         setAudioDescriptionState({ contentId, enabled: true });
+                        recordAccessibilityActivation("ad");
                     }
                     setGenerationRequest(null);
                     return;
@@ -339,12 +369,14 @@ export default function ContentPage() {
             cancelled = true;
             window.clearTimeout(timer);
         };
-    }, [content, contentId, generationRequest]);
+    }, [content, contentId, generationRequest, recordAccessibilityActivation]);
 
     const handleAccessibilityShortcut = useCallback((feature) => {
         if (feature === "cc") {
             if (resources.cc.state === "available") {
-                setCaptionMode((current) => current === "cc" ? null : "cc");
+                const activating = captionMode !== "cc";
+                setCaptionMode(activating ? "cc" : null);
+                if (activating) recordAccessibilityActivation("cc");
             } else if (resources.cc.canGenerate) {
                 openGenerationConfirmation("cc");
             } else setNotice("Este conteúdo não possui legenda convencional (CC) disponível.");
@@ -356,21 +388,20 @@ export default function ContentPage() {
                 setNotice("Este conteúdo não possui legenda com intenção (CWI).");
                 return;
             }
-            setCaptionMode((current) => current === "cwi" ? null : "cwi");
+            const activating = captionMode !== "cwi";
+            setCaptionMode(activating ? "cwi" : null);
+            if (activating) recordAccessibilityActivation("cwi");
             return;
         }
 
         if (resources.ad.state === "available") {
-            setAudioDescriptionState((current) => ({
-                contentId,
-                enabled: current.contentId === contentId ? !current.enabled : true,
-            }));
+            toggleAudioDescription();
         } else if (resources.ad.canGenerate) {
             openGenerationConfirmation("ad");
         } else {
             setNotice("Este conteúdo não possui audiodescrição (AD) disponível.");
         }
-    }, [contentId, openGenerationConfirmation, resources]);
+    }, [captionMode, openGenerationConfirmation, recordAccessibilityActivation, resources, toggleAudioDescription]);
 
     useAccessibilityShortcuts(
         handleAccessibilityShortcut,
@@ -478,9 +509,9 @@ export default function ContentPage() {
     }, [audioDescriptionEnabled, contentId, resources.ad]);
 
     function selectCaptionMode(mode) {
-        setCaptionMode((current) =>
-            current === mode ? null : mode
-        );
+        const activating = captionMode !== mode;
+        setCaptionMode(activating ? mode : null);
+        if (activating) recordAccessibilityActivation(mode);
         setShowCaptionMenu(false);
     }
 
@@ -640,6 +671,14 @@ export default function ContentPage() {
                     videoRef={videoRef}
                 />
                 )}
+                <InteractivePlayerCards
+                    key={contentId}
+                    contentId={contentId}
+                    videoRef={videoRef}
+                    activeResource={activeAccessibilityResource}
+                    activation={accessibilityActivation}
+                    onExplore={() => navigate("/tv3")}
+                />
             </>
             ) : (
             <div
@@ -734,10 +773,7 @@ export default function ContentPage() {
                         aria-pressed={adAvailable && audioDescriptionEnabled}
                         onClick={() => {
                             if (adAvailable) {
-                                setAudioDescriptionState((current) => ({
-                                    contentId,
-                                    enabled: current.contentId === contentId ? !current.enabled : true,
-                                }));
+                                toggleAudioDescription();
                             } else {
                                 openGenerationConfirmation("ad");
                             }

@@ -1987,6 +1987,187 @@ input:focus-visible {
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
 }
 
+.interactive-player-card-position {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 12;
+  width: min(228px, calc(100% - 32px));
+}
+
+.interactive-player-card-shell {
+  position: relative;
+  padding: 3px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #9b5cff 0%, #526985 48%, #46dce8 100%);
+  box-shadow: 0 7px 22px rgba(0, 0, 0, 0.34);
+}
+
+.interactive-player-card {
+  position: relative;
+  z-index: 1;
+  padding: 12px 13px 10px;
+  border-radius: 8px;
+  color: white;
+  background: #43566f;
+  text-align: center;
+}
+
+.interactive-player-card h2 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.interactive-player-card > p {
+  margin: 0 0 8px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.interactive-card-explore {
+  min-width: 90px;
+  min-height: 26px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 7px;
+  color: #43566f;
+  background: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.interactive-card-explore:hover {
+  background: #e8f7ff;
+}
+
+.interactive-card-rating {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin: 1px 0 5px;
+}
+
+.interactive-card-star {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: white;
+  background: transparent;
+}
+
+.interactive-card-star:hover,
+.interactive-card-star[aria-pressed="true"] {
+  color: #ffe082;
+}
+
+.interactive-card-comment-trigger {
+  width: 100%;
+  min-height: 23px;
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 7px;
+  color: white;
+  background: transparent;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.interactive-card-comment-trigger:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.interactive-card-feedback-message {
+  margin: 0 0 6px !important;
+  color: #d7f6ff;
+  font-size: 9px !important;
+}
+
+.interactive-card-mock-note {
+  margin: 7px 0 0 !important;
+  color: #d1d9e3;
+  font-size: 8px !important;
+}
+
+.interactive-card-comment-form {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+}
+
+.interactive-card-comment-form label {
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.interactive-card-comment-form textarea {
+  width: 100%;
+  min-height: 56px;
+  resize: vertical;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 5px;
+  color: #263850;
+  background: white;
+  font-size: 10px;
+}
+
+.interactive-card-comment-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.interactive-card-comment-actions button {
+  min-height: 23px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 5px;
+  color: #43566f;
+  background: white;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.interactive-card-comment-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.interactive-card-countdown {
+  position: absolute;
+  z-index: 2;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.interactive-card-countdown rect {
+  fill: none;
+  stroke: url("#interactive-card-gradient");
+  stroke-width: 1.4;
+  stroke-dasharray: 100 100;
+  stroke-linecap: round;
+  animation: interactive-card-countdown var(--card-duration) linear forwards;
+}
+
+.interactive-player-card-shell.timer-paused .interactive-card-countdown rect {
+  animation-play-state: paused;
+}
+
+@keyframes interactive-card-countdown {
+  to {
+    stroke-dasharray: 0 100;
+  }
+}
+
 /* MENU DE LEGENDAS DO PLAYER */
 
 .caption-menu-container {
@@ -2167,6 +2348,12 @@ input:focus-visible {
 @media (max-width: 480px) {
   .generation-dialog {
     padding: 22px 18px 11px;
+  }
+
+  .interactive-player-card-position {
+    top: 12px;
+    right: 12px;
+    width: min(228px, calc(100% - 24px));
   }
 }
 
