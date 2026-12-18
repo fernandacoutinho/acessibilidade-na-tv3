@@ -21,6 +21,7 @@ export default function InteractivePlayerCards({
   const [commentOpen, setCommentOpen] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState("");
   const [timerPaused, setTimerPaused] = useState(false);
+  const [shortcutRevealed, setShortcutRevealed] = useState(false);
   const cardRef = useRef(null);
   const activeResourceRef = useRef(activeResource);
   const activationTimerRef = useRef(null);
@@ -49,6 +50,33 @@ export default function InteractivePlayerCards({
       resource,
     });
   }, [contentId]);
+
+  useEffect(() => {
+    function handleShortcut(event) {
+      if (
+        event.key !== "5" ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.repeat
+      ) return;
+
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.closest("input, textarea, select, [role='textbox']"))
+      ) return;
+
+      event.preventDefault();
+      setShortcutRevealed(true);
+      showCard("feedback", activeResourceRef.current);
+    }
+
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, [showCard]);
 
   const pauseDismissalTimer = useCallback(() => {
     if (dismissalTimerRef.current !== null) {
@@ -101,6 +129,7 @@ export default function InteractivePlayerCards({
     if (!video) return undefined;
 
     function handleVideoEnded() {
+      if (!shortcutRevealed) return;
       showCard("recommendation", activeResourceRef.current);
     }
 
@@ -117,10 +146,10 @@ export default function InteractivePlayerCards({
       video.removeEventListener("ended", handleVideoEnded);
       video.removeEventListener("play", handleVideoPlay);
     };
-  }, [showCard, videoRef]);
+  }, [showCard, shortcutRevealed, videoRef]);
 
   useEffect(() => {
-    if (!activation) return undefined;
+    if (!activation || !shortcutRevealed) return undefined;
 
     if (activationTimerRef.current !== null) {
       window.clearTimeout(activationTimerRef.current);
@@ -137,7 +166,7 @@ export default function InteractivePlayerCards({
         activationTimerRef.current = null;
       }
     };
-  }, [activation, showCard]);
+  }, [activation, shortcutRevealed, showCard]);
 
   useEffect(() => () => {
     if (activationTimerRef.current !== null) {
@@ -253,7 +282,7 @@ export default function InteractivePlayerCards({
                     onClick={() => handleRatingChange(value)}
                   >
                     <Star
-                      size={23}
+                      size={42}
                       fill={rating >= value ? "currentColor" : "none"}
                     />
                   </button>

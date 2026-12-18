@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   Captions,
@@ -116,6 +117,8 @@ export default function ContentPage() {
     const navigate = useNavigate();
     const location = useLocation();
     const { contentId } = useParams();
+    const pageRef = useRef(null);
+    const playerWrapperRef = useRef(null);
     const videoRef = useRef(null);
     const audioDescriptionRef = useRef(null);
     const generationDialogRef = useRef(null);
@@ -141,14 +144,114 @@ export default function ContentPage() {
     const [generationRequest, setGenerationRequest] = useState(null);
     const [generationConfirmation, setGenerationConfirmation] = useState(null);
     const [startingResource, setStartingResource] = useState(null);
+    const [restartNotice, setRestartNotice] = useState(false);
     const [audioDescriptionState, setAudioDescriptionState] = useState({
         contentId,
         enabled: false,
     });
     const [accessibilityActivation, setAccessibilityActivation] = useState(null);
     const [playerReadyContentId, setPlayerReadyContentId] = useState(null);
-
     const content = contents.find((item) => item.id === contentId);
+
+    const enterFullscreen = useCallback(async (preferredElement = null) => {
+        const activeFullscreenElement =
+            document.fullscreenElement || document.webkitFullscreenElement;
+        if (activeFullscreenElement) return;
+
+        const candidates = [
+            preferredElement,
+            playerWrapperRef.current,
+        ].filter(Boolean);
+
+        try {
+            for (const element of candidates) {
+                const requestFullscreen =
+                    element.requestFullscreen ||
+                    element.webkitRequestFullscreen ||
+                    element.msRequestFullscreen;
+                if (!requestFullscreen) continue;
+                try {
+                    await requestFullscreen.call(element);
+                    return;
+                } catch {
+                    // Try the next supported element.
+                }
+            }
+        } catch {
+            // Browsers may block fullscreen requests without a recent user gesture.
+        }
+    }, []);
+
+    useEffect(() => {
+        if (!content?.videoUrl) return undefined;
+        let cancelled = false;
+        const timer = window.setTimeout(() => {
+            if (!cancelled) void enterFullscreen(playerWrapperRef.current);
+        }, 4000);
+        return () => {
+            cancelled = true;
+            window.clearTimeout(timer);
+        };
+    }, [contentId, content?.videoUrl, enterFullscreen]);
+
+    useEffect(() => {
+        function applyFullscreenLayout() {
+            const wrapper = playerWrapperRef.current;
+            const video = videoRef.current;
+            const isFullscreen =
+                document.fullscreenElement === wrapper ||
+                document.webkitFullscreenElement === wrapper;
+
+            if (!wrapper) return;
+
+            if (isFullscreen) {
+                wrapper.style.setProperty("position", "fixed", "important");
+                wrapper.style.setProperty("inset", "0", "important");
+                wrapper.style.setProperty("width", "100vw", "important");
+                wrapper.style.setProperty("height", "100vh", "important");
+                wrapper.style.setProperty("max-width", "none", "important");
+                wrapper.style.setProperty("aspect-ratio", "auto", "important");
+                wrapper.style.setProperty("border-radius", "0", "important");
+                wrapper.style.setProperty("background", "#000", "important");
+
+                if (video) {
+                    video.style.setProperty("position", "absolute", "important");
+                    video.style.setProperty("inset", "0", "important");
+                    video.style.setProperty("width", "100%", "important");
+                    video.style.setProperty("height", "100%", "important");
+                    video.style.setProperty("object-fit", "cover", "important");
+                    video.style.setProperty("z-index", "0", "important");
+                }
+            } else {
+                wrapper.style.setProperty("position", "relative");
+                wrapper.style.removeProperty("inset");
+                wrapper.style.setProperty("width", "100%");
+                wrapper.style.removeProperty("height");
+                wrapper.style.removeProperty("max-width");
+                wrapper.style.setProperty("aspect-ratio", "16 / 9");
+                wrapper.style.setProperty("border-radius", "17px");
+                wrapper.style.setProperty("background", "#000");
+
+                if (video) {
+                    video.style.removeProperty("position");
+                    video.style.removeProperty("inset");
+                    video.style.removeProperty("z-index");
+                    video.style.setProperty("width", "100%");
+                    video.style.setProperty("height", "100%");
+                    video.style.setProperty("object-fit", "contain");
+                }
+            }
+        }
+
+        document.addEventListener("fullscreenchange", applyFullscreenLayout);
+        document.addEventListener("webkitfullscreenchange", applyFullscreenLayout);
+        applyFullscreenLayout();
+        return () => {
+            document.removeEventListener("fullscreenchange", applyFullscreenLayout);
+            document.removeEventListener("webkitfullscreenchange", applyFullscreenLayout);
+        };
+    }, [contentId]);
+
     const resources = useMemo(
         () =>
             resourceSnapshot.contentId === contentId && resourceSnapshot.resources
@@ -432,6 +535,7 @@ export default function ContentPage() {
                 video.pause();
                 video.currentTime = 0;
                 playback.phase = "playing";
+                setRestartNotice(true);
                 setCaptionMode("cc");
                 recordAccessibilityActivation("cc");
                 window.requestAnimationFrame(() => {
@@ -591,6 +695,12 @@ export default function ContentPage() {
             window.clearTimeout(timer);
         };
     }, [content, contentId, generationRequest, recordAccessibilityActivation]);
+
+    useEffect(() => {
+            if (!restartNotice) return undefined;
+            const timer = window.setTimeout(() => setRestartNotice(false), 5000);
+            return () => window.clearTimeout(timer);
+    }, [restartNotice]);
 
     const handleAccessibilityShortcut = useCallback((feature) => {
         if (feature === "cc") {
@@ -805,7 +915,7 @@ export default function ContentPage() {
 
     if (!content) {
         return (
-        <main className="tv3-screen content-page">
+        <main ref={pageRef} className="tv3-screen content-page">
             <section className="content-not-found">
             <h1>Conteúdo não encontrado</h1>
             <p>Não foi possível localizar o conteúdo selecionado.</p>
@@ -853,7 +963,13 @@ export default function ContentPage() {
         <section className="content-detail-layout">
             <div className="content-player-column">
             <div
+            ref={playerWrapperRef}
             className="content-video-wrapper"
+            onClick={() => {
+                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                    void enterFullscreen(playerWrapperRef.current);
+                }
+            }}
             style={{
                 position: "relative",
                 width: "100%",
@@ -1111,6 +1227,43 @@ export default function ContentPage() {
             </aside>
         </section>
 
+        {playerWrapperRef.current &&
+        createPortal(
+        <>
+        {!restartNotice &&
+            (generationRequest?.resource || startingResource) &&
+            ((generationRequest?.resource || startingResource) === "ad"
+                ? adResource.state !== "available" && adResource.state !== "failed"
+                : ccResource.state !== "available" && ccResource.state !== "failed") && (
+            <div className="generation-status-card" role="status" aria-live="polite">
+                <span className="generation-spinner" aria-hidden="true" />
+                <div>
+                    <strong>
+                        {(generationRequest?.resource || startingResource) === "ad"
+                            ? "Gerando audiodescrição"
+                            : "Gerando legendas"}
+                    </strong>
+                    <span>
+                        {(generationRequest?.resource || startingResource) === "ad"
+                            ? "Aguarde um pouco enquanto a audiodescrição é preparada."
+                            : "Aguarde um pouco e o vídeo será reiniciado."}
+                        {(ccResource.state === "generating" && ccResource.progressPercent > 0
+                            ? ` ${ccResource.progressPercent}%`
+                            : adResource.state === "generating" && adResource.progressPercent > 0
+                                ? ` ${adResource.progressPercent}%`
+                                : "")}
+                    </span>
+                </div>
+            </div>
+        )}
+
+        {restartNotice && (
+            <div className="generation-restart-card" role="status" aria-live="polite">
+                <strong>Vídeo voltou ao início</strong>
+                <span>As legendas geradas já estão disponíveis.</span>
+            </div>
+        )}
+
         {generationConfirmation && (
             <div
                 className="generation-dialog-backdrop"
@@ -1185,6 +1338,9 @@ export default function ContentPage() {
                 Fechar
             </button>
             </div>
+        )}
+        </>,
+        playerWrapperRef.current
         )}
         </main>
     );

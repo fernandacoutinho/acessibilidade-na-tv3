@@ -2028,13 +2028,13 @@ input:focus-visible {
   top: 24px;
   right: 24px;
   z-index: 12;
-  width: min(228px, calc(100% - 32px));
+  width: min(620px, calc(100% - 32px));
 }
 
 .interactive-player-card-shell {
   position: relative;
   padding: 3px;
-  border-radius: 11px;
+  border-radius: 12px;
   background: linear-gradient(135deg, #9b5cff 0%, #526985 48%, #46dce8 100%);
   box-shadow: 0 7px 22px rgba(0, 0, 0, 0.34);
 }
@@ -2042,25 +2042,28 @@ input:focus-visible {
 .interactive-player-card {
   position: relative;
   z-index: 1;
-  padding: 12px 13px 10px;
-  border-radius: 8px;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 28px 34px 24px;
+  border-radius: 12px;
   color: white;
   background: #43566f;
-  text-align: center;
 }
 
 .interactive-player-card h2 {
-  margin: 0 0 6px;
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1.35;
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
 }
 
 .interactive-player-card > p {
-  margin: 0 0 8px;
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 1.4;
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.45;
+  text-align: center;
 }
 
 .interactive-card-explore {
@@ -2082,14 +2085,14 @@ input:focus-visible {
 .interactive-card-rating {
   display: flex;
   justify-content: center;
-  gap: 2px;
-  margin: 1px 0 5px;
+  gap: 8px;
+  margin: 4px 0;
 }
 
 .interactive-card-star {
   display: grid;
-  width: 25px;
-  height: 25px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   padding: 0;
   border: 0;
@@ -2104,13 +2107,13 @@ input:focus-visible {
 
 .interactive-card-comment-trigger {
   width: 100%;
-  min-height: 23px;
-  padding: 3px 8px;
+  min-height: 36px;
+  padding: 7px 10px;
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 7px;
   color: white;
   background: transparent;
-  font-size: 9px;
+  font-size: 20px;
   font-weight: 600;
 }
 
@@ -2119,15 +2122,15 @@ input:focus-visible {
 }
 
 .interactive-card-feedback-message {
-  margin: 0 0 6px !important;
+  margin: 0 !important;
   color: #d7f6ff;
-  font-size: 9px !important;
+  font-size: 20px !important;
 }
 
 .interactive-card-mock-note {
   margin: 7px 0 0 !important;
   color: #d1d9e3;
-  font-size: 8px !important;
+  font-size: 10px !important;
 }
 
 .interactive-card-comment-form {
@@ -2709,8 +2712,8 @@ input:focus-visible {
 }
 
 .generation-dialog {
-  width: min(100%, 430px);
-  padding: 25px 24px 12px;
+  width: min(100%, 680px);
+  padding: 34px 38px 18px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 9px;
   color: #fff;
@@ -2721,29 +2724,29 @@ input:focus-visible {
 
 .generation-dialog-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 22px;
   font-weight: 800;
   line-height: 1.45;
 }
 
 .generation-dialog-question {
-  margin: 2px 0 10px;
-  font-size: 14px;
+  margin: 8px 0 16px;
+  font-size: 19px;
   line-height: 1.45;
 }
 
 .generation-dialog-actions {
-  width: min(100%, 172px);
+  width: min(100%, 280px);
   display: grid;
-  gap: 5px;
+  gap: 8px;
   margin: 0 auto;
 }
 
 .generation-dialog-actions button {
-  min-height: 29px;
+  min-height: 46px;
   border: 0;
   border-radius: 7px;
-  font-size: 12px;
+  font-size: 17px;
   font-weight: 700;
 }
 
@@ -2767,11 +2770,11 @@ input:focus-visible {
 }
 
 .generation-dialog-note {
-  max-width: 290px;
-  margin: 12px auto 10px;
-  font-size: 10px;
+  max-width: 520px;
+  margin: 18px auto 14px;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.45;
 }
 
 .generation-dialog-warning {
@@ -2779,13 +2782,131 @@ input:focus-visible {
   align-items: center;
   gap: 5px;
   min-height: 19px;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 600;
   text-align: left;
 }
 
 .generation-dialog-warning span {
   flex: 1;
+}
+
+.generation-status-card,
+.generation-restart-card {
+  position: fixed;
+  right: 24px;
+  top: 24px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  color: white;
+  background: rgba(24, 24, 24, 0.96);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.content-video-wrapper:fullscreen .interactive-player-card-position,
+.content-video-wrapper:-webkit-full-screen .interactive-player-card-position,
+.content-video-wrapper:fullscreen .caption-menu-container,
+.content-video-wrapper:-webkit-full-screen .caption-menu-container {
+  z-index: 30;
+}
+
+.content-video-wrapper:fullscreen .generation-status-card,
+.content-video-wrapper:fullscreen .generation-restart-card,
+.content-video-wrapper:-webkit-full-screen .generation-status-card,
+.content-video-wrapper:-webkit-full-screen .generation-restart-card {
+  top: 24px;
+  right: 24px;
+  z-index: 50;
+}
+
+.content-video-wrapper:fullscreen .generation-dialog-backdrop,
+.content-video-wrapper:-webkit-full-screen .generation-dialog-backdrop {
+  position: absolute;
+  z-index: 60;
+}
+
+.content-video-wrapper:fullscreen,
+.content-video-wrapper:-webkit-full-screen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important;
+  overflow: hidden;
+  background: #000;
+}
+
+.content-video-wrapper:fullscreen .content-video,
+.content-video-wrapper:-webkit-full-screen .content-video {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  max-height: none !important;
+  object-fit: cover !important;
+}
+
+.content-video-wrapper:fullscreen,
+.content-video-wrapper:-webkit-full-screen {
+  isolation: isolate;
+}
+
+.content-video-wrapper:fullscreen .interactive-player-card-position,
+.content-video-wrapper:-webkit-full-screen .interactive-player-card-position,
+.content-video-wrapper:fullscreen .caption-menu-container,
+.content-video-wrapper:-webkit-full-screen .caption-menu-container,
+.content-video-wrapper:fullscreen .generation-status-card,
+.content-video-wrapper:-webkit-full-screen .generation-status-card,
+.content-video-wrapper:fullscreen .generation-restart-card,
+.content-video-wrapper:-webkit-full-screen .generation-restart-card,
+.content-video-wrapper:fullscreen .generation-dialog-backdrop,
+.content-video-wrapper:-webkit-full-screen .generation-dialog-backdrop {
+  z-index: 100;
+}
+
+.generation-status-card div,
+.generation-restart-card {
+  flex-direction: column;
+}
+
+.generation-status-card div {
+  display: flex;
+  gap: 3px;
+}
+
+.generation-status-card span:not(.generation-spinner),
+.generation-restart-card span {
+  color: #d0d0d0;
+  font-size: 14px;
+}
+
+.generation-spinner {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 3px solid rgba(255, 255, 255, 0.18);
+  border-right-color: white;
+  border-bottom-color: white;
+  border-radius: 50%;
+  animation: generation-spin 0.8s linear infinite;
+}
+
+.generation-restart-card {
+  display: flex;
+  gap: 4px;
+  border-left: 4px solid #a8a8a8;
+}
+
+@keyframes generation-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (max-width: 480px) {
