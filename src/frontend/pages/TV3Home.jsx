@@ -2,27 +2,26 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { contents } from "../data/contents";
-import { getActiveProfile } from "../utils/profileStorage";
 import {
   Search,
-  UserRound,
   Menu,
   ChevronRight,
   ChevronLeft,
 } from "lucide-react";
 import { useBackShortcut } from "../hooks/useBackShortcut";
+import ProfileMenu from "../components/ProfileMenu";
 
 const channels = [
   { name: "Globo", image: "/canais/globo.png", color: "channel-globo" },
   { name: "SBT", image: "/canais/sbt.png", color: "channel-sbt" },
-  { name: "Canal 3", logo: "3", color: "channel-generic" },
-  { name: "Canal 4", logo: "4", color: "channel-generic" },
-  { name: "Canal 5", logo: "5", color: "channel-generic" },
-  { name: "Canal 6", logo: "6", color: "channel-generic" },
-  { name: "Canal 7", logo: "7", color: "channel-generic" },
-  { name: "Canal 8", logo: "8", color: "channel-generic" },
-  { name: "Canal 9", logo: "9", color: "channel-generic" },
-  { name: "Canal 10", logo: "10", color: "channel-generic" },
+  { name: "RedeTV!", image: "/canais/redetv.png", color: "channel-generic" },
+  { name: "TV Cultura", image: "/canais/cultura.png", color: "channel-generic" },
+  { name: "TV Brasil", image: "/canais/tvbrasil.png", color: "channel-generic" },
+  { name: "Record", image: "/canais/record.png", color: "channel-generic" },
+  { name: "Band", image: "/canais/band.png", color: "channel-generic" },
+  { name: "TV Senado", image: "/canais/tvsenado.png", color: "channel-generic" },
+  { name: "Aparecida", image: "/canais/aparecida.png", color: "channel-generic" },
+  { name: "Futura", image: "/canais/futura.png", color: "channel-generic" },
 ];
 
 const placeholderContents = [
@@ -37,8 +36,6 @@ function GuideChannelRow({ channel, items }) {
   const carouselRef = useRef(null);
   const [hasMore, setHasMore] = useState(false);
   const [hasPrevious, setHasPrevious] = useState(false);
-  const showGenericCards = channel.name === "Canal 3";
-
   useEffect(() => {
     const carousel = carouselRef.current;
     if (!carousel) return;
@@ -83,7 +80,7 @@ function GuideChannelRow({ channel, items }) {
       <div className="tv3-carousel guide-content-carousel">
         <div className="guide-content-grid" ref={carouselRef}>
           {items.map((item) =>
-            showGenericCards || !item.image ? (
+            !item.image ? (
               <div
                 key={item.id}
                 className="content-card guide-content-card content-placeholder"
@@ -136,7 +133,6 @@ export default function TV3Home() {
 
   useBackShortcut(goBack);
 
-  const profile = getActiveProfile();
   const [activeTab, setActiveTab] = useState("Tela inicial");
   const [selectedChannel, setSelectedChannel] = useState("Globo");
   const [notice, setNotice] = useState("");
@@ -236,17 +232,7 @@ export default function TV3Home() {
           >
             <Search size={22} />
           </button>
-          <button
-            className="profile-link"
-            onClick={() => navigate("/perfis")}
-          >
-            <span>
-              {profile?.name || "Bárbara"}
-              <small>Ver perfil</small>
-            </span>
-
-            <UserRound size={31} />
-          </button>
+          <ProfileMenu />
         </div>
       </header>
 

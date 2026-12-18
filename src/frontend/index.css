@@ -504,9 +504,7 @@ input:focus-visible {
 .tv3-screen {
   padding-top: 28px;
   overflow-x: hidden;
-  background:
-    radial-gradient(ellipse at 80% 10%, rgba(72, 102, 145, .16), transparent 40%),
-    linear-gradient(135deg, #121c2c, #1d2b40 55%, #142236);
+  background: #202020;
 }
 
 .tv3-header {
@@ -567,8 +565,41 @@ input:focus-visible {
   gap: 12px;
 }
 
+.profile-menu {
+  position: relative;
+}
+
 .profile-link {
   gap: 9px;
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 20;
+  min-width: 210px;
+  padding: 8px 0;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 10px;
+  background: #181818;
+  box-shadow: 0 12px 30px rgba(0,0,0,.45);
+  text-align: left;
+}
+
+.profile-dropdown button {
+  width: 100%;
+  padding: 11px 18px;
+  border: 0;
+  color: white;
+  background: transparent;
+  text-align: left;
+  font-size: 16px;
+}
+
+.profile-dropdown button:hover,
+.profile-dropdown button:focus-visible {
+  background: rgba(255,255,255,.12);
 }
 
 .profile-link span {
@@ -713,8 +744,8 @@ input:focus-visible {
 }
 
 .channel-generic {
-  border: 1px dashed rgba(255, 255, 255, .28);
-  background: linear-gradient(145deg, #46698c, #25374f);
+  border: 0;
+  background: transparent;
 }
 
 .poster-placeholder {
@@ -904,9 +935,7 @@ input:focus-visible {
 .settings-screen {
   min-height: 100vh;
   padding: 28px 6%;
-  background:
-    linear-gradient(rgba(24, 36, 53, .62), rgba(24, 36, 53, .62)),
-    url("/home/fundo.png") center / cover no-repeat;
+  background: #202020;
 }
 
 .profiles-content {
@@ -1656,12 +1685,19 @@ input:focus-visible {
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  overflow: hidden;
   border-radius: 50%;
   color: white;
-  background: linear-gradient(145deg, #1983fc, #1644ad);
+  background: #2f2f2f;
   font-size: 34px;
   font-weight: 800;
   line-height: 1;
+}
+
+.content-channel-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .content-detail-layout {
@@ -2767,4 +2803,85 @@ input:focus-visible {
 .caption-option.selected svg {
   color: white;
   stroke-width: 3;
+}
+
+/* Paleta neutra das telas da TV3+, perfis e configurações. */
+.tv3-screen,
+.profiles-screen,
+.settings-screen {
+  background: #202020 !important;
+}
+
+.tv3-screen .tv3-carousel-cue {
+  background: linear-gradient(90deg, rgba(16,16,16,0), rgba(16,16,16,.88) 45%, #181818);
+  filter: drop-shadow(0 0 8px rgba(16,16,16,.7));
+}
+
+.tv3-screen .tv3-carousel-cue-previous {
+  background: linear-gradient(270deg, rgba(16,16,16,0), rgba(16,16,16,.88) 45%, #181818);
+}
+
+.profiles-screen .add-profile-icon {
+  background: #777;
+}
+
+.tv3-screen button:focus-visible,
+.tv3-screen input:focus-visible,
+.profiles-screen button:focus-visible,
+.profiles-screen input:focus-visible,
+.settings-screen button:focus-visible,
+.settings-screen input:focus-visible {
+  outline-color: #b8b8b8;
+}
+
+.tv3-screen .nav-link.active::after {
+  background: #b8b8b8;
+}
+
+.tv3-screen .nav-link {
+  color: #c8c8c8;
+}
+
+.tv3-screen .nav-link.active {
+  color: white;
+}
+
+.tv3-screen .channel-generic {
+  background: transparent;
+}
+
+.profiles-screen .profile-active .profile-avatar,
+.settings-screen .settings-avatar {
+  color: #444;
+  background: #ececec;
+  box-shadow:
+    0 0 0 3px #777,
+    0 0 0 6px rgba(255,255,255,.95);
+}
+
+.profiles-screen .primary-button,
+.settings-screen .primary-button {
+  color: #333;
+  background: #f1f1f1;
+}
+
+.profiles-screen .primary-button:hover,
+.settings-screen .primary-button:hover {
+  background: #cfcfcf;
+}
+
+.profiles-screen .new-profile-form,
+.settings-screen .settings-panel {
+  border-color: rgba(255,255,255,.25);
+}
+
+.profiles-screen .new-profile-form {
+  background: #292929;
+}
+
+.settings-screen .field-group input,
+.settings-screen .language-setting select,
+.profiles-screen .new-profile-form input {
+  color: #333;
+  background: #ededed;
 }

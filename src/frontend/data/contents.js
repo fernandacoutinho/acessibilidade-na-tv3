@@ -11,7 +11,7 @@ export const contents = [
     category: "Animação",
     color: "poster-purple",
     symbol: "S",
-    channel: "Globo",
+    channel: "SBT",
     episode: "Episódio 14",
     synopsis:
       "A turma do Scooby-Doo investiga um acidente misterioso nas montanhas.",
@@ -38,7 +38,7 @@ export const contents = [
     category: "Infantil",
     color: "poster-blue",
     symbol: "L",
-    channel: "Globo",
+    channel: "TV Brasil",
   },
   {
     id: "peixonauta",
@@ -48,7 +48,7 @@ export const contents = [
     category: "Infantil",
     color: "poster-green",
     symbol: "P",
-    channel: "Globo",
+    channel: "TV Brasil",
   },
 ];
 

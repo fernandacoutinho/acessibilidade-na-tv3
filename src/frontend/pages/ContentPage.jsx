@@ -6,15 +6,14 @@ import {
   ChevronRight,
   Info,
   Play,
-  UserRound,
   Volume2,
 } from "lucide-react";
 
-import { getActiveProfile } from "../utils/profileStorage";
 import { contents } from "../data/contents";
 import IMSCRenderer from "../components/IMSCRenderer";
 import CWIRenderer from "../components/CWIRenderer";
 import InteractivePlayerCards from "../components/InteractivePlayerCards";
+import ProfileMenu from "../components/ProfileMenu";
 import { useBackShortcut } from "../hooks/useBackShortcut";
 import { useAccessibilityShortcuts } from "../hooks/useAccessibilityShortcuts";
 import {
@@ -22,6 +21,19 @@ import {
     getPlayerGenerationRequest,
     requestPlayerGeneration,
 } from "../services/playerAccessibility";
+
+const channelImages = {
+    Globo: "/canais/globo.png",
+    SBT: "/canais/sbt.png",
+    "RedeTV!": "/canais/redetv.png",
+    "TV Cultura": "/canais/cultura.png",
+    "TV Brasil": "/canais/tvbrasil.png",
+    Record: "/canais/record.png",
+    Band: "/canais/band.png",
+    "TV Senado": "/canais/tvsenado.png",
+    Aparecida: "/canais/aparecida.png",
+    Futura: "/canais/futura.png",
+};
 
 const navigationTabs = [
   "Tela inicial",
@@ -117,8 +129,6 @@ export default function ContentPage() {
         resumePosition: 0,
         resumeAfterFailure: false,
     });
-
-    const profile = getActiveProfile();
 
     const [notice, setNotice] = useState("");
     const [showAdditionalInfo, setShowAdditionalInfo] = useState(false);
@@ -808,7 +818,16 @@ export default function ContentPage() {
         <main className="tv3-screen content-page">
         <header className="tv3-header content-page-header">
             <div className="content-channel-brand">
-            <span className="content-channel-logo">G</span>
+            <span className="content-channel-logo">
+              {channelImages[content.channel || "Globo"] ? (
+                <img
+                  src={channelImages[content.channel || "Globo"]}
+                  alt=""
+                />
+              ) : (
+                (content.channel || "G").charAt(0)
+              )}
+            </span>
             <span>{content.channel || "Globo"}</span>
             </div>
 
@@ -827,17 +846,7 @@ export default function ContentPage() {
             </nav>
 
             <div className="header-actions">
-            <button
-                className="profile-link"
-                onClick={() => navigate("/perfis")}
-            >
-                <span>
-                {profile?.name || "Bárbara"}
-                <small>Ver perfil</small>
-                </span>
-
-                <UserRound size={31} />
-            </button>
+            <ProfileMenu />
             </div>
         </header>
 

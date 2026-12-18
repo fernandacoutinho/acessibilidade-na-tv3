@@ -18,7 +18,7 @@ import {
 
 export default function ProfileSettings() {
     const navigate = useNavigate();
-    const goBack = useCallback(() => navigate("/perfis"), [navigate]);
+    const goBack = useCallback(() => navigate("/tv3"), [navigate]);
 
     useBackShortcut(goBack);
 
