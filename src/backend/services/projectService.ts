@@ -57,6 +57,30 @@ class ProjectService {
     return this.projects.get(id);
   }
 
+  public ensureCatalogProject(id: string, title: string, description = ''): Project {
+    const existing = this.projects.get(id);
+    if (existing) return existing;
+
+    const now = new Date().toISOString();
+    const project: Project = {
+      id,
+      metadata: {
+        title,
+        description,
+        createdAt: now,
+        updatedAt: now,
+        duration: 0,
+      },
+      assetIds: [],
+    };
+
+    this.projects.set(id, project);
+    this.saveToDisk();
+    localStorageManager.getProjectUploadsDir(id);
+    localStorageManager.getProjectOutputsDir(id);
+    return project;
+  }
+
   public createProject(title: string, description?: string): Project {
     const id = `proj-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
     const now = new Date().toISOString();

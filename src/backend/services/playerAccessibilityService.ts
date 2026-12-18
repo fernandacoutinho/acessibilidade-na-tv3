@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { contents } from '../../frontend/data/contents.js';
+import { contents, getContentProjectId } from '../../frontend/data/contents.js';
 import type { Asset } from '../models/Asset';
 import type { AsyncTask } from '../models/Task';
 import { taskManager } from '../jobs/taskManager';
@@ -265,11 +265,11 @@ class PlayerAccessibilityService {
   private resolveContext(contentId: string): PlayerContext {
     const content = (contents as PlayerContent[]).find((item) => item.id === contentId);
     if (!content) throw new PlayerAccessError(404, 'Conteúdo não encontrado no catálogo do player.');
-    if (!content.projectId) {
+    if (!(content as PlayerContent & { videoUrl?: string }).videoUrl) {
       throw new PlayerAccessError(404, 'Este conteúdo não possui um projeto associado.');
     }
 
-    const project = projectService.getProject(content.projectId);
+    const project = projectService.getProject(getContentProjectId(content));
     if (!project) throw new PlayerAccessError(404, 'Projeto associado ao conteúdo não encontrado.');
 
     const video = project.activeVideoAssetId

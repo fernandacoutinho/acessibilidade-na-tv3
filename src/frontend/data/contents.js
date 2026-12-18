@@ -33,8 +33,7 @@ export const contents = [
     projectId: "proj-1797504483562-7y4gu",
     title: "O Show da Luna",
     image: "/conteudos/showdaluna.png",
-    videoUrl:
-      "/api/assets/media/proj-1797504483562-7y4gu/uploads/1797504483790_show_da_luna.mp4",
+    videoUrl: "/videos/show_da_luna.mp4",
     description: "Descobertas e curiosidades em grandes aventuras.",
     category: "Infantil",
     color: "poster-blue",
@@ -52,3 +51,7 @@ export const contents = [
     channel: "Globo",
   },
 ];
+
+export function getContentProjectId(content) {
+  return content.projectId || `catalog-${content.id}`;
+}

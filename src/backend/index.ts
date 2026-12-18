@@ -9,8 +9,8 @@
  * - Fila de Tarefas Assíncronas (/api/tasks)
  */
 
+import 'dotenv/config';
 import express from 'express';
-import dotenv from 'dotenv';
 import fs from 'fs';
 import path from 'path';
 import { pluginManager } from './plugins/PluginManager';
@@ -25,8 +25,7 @@ import assetRoutes from './routes/assetRoutes';
 import taskRoutes from './routes/taskRoutes';
 import pluginRoutes from './routes/pluginRoutes';
 import playerRoutes from './routes/playerRoutes';
-
-dotenv.config();
+import { initializeCatalogProjects } from './services/catalogProjectBootstrap';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -49,6 +48,7 @@ createAIAudioDescriptionPlugins().forEach((plugin) => pluginManager.register(plu
 pluginManager.register(new WhisperAsrPlugin());
 pluginManager.register(new ChatterboxTTSPlugin());
 pluginManager.register(new PiperTTSPlugin());
+initializeCatalogProjects();
 
 // Rotas de API Unificadas
 const apiRouter = express.Router();

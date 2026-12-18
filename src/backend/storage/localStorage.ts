@@ -8,6 +8,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import { randomUUID } from 'crypto';
 import { exec } from 'child_process';
 import util from 'util';
 
@@ -307,17 +308,31 @@ export class LocalStorageManager {
       const content = fs.readFileSync(filePath, 'utf-8');
       return JSON.parse(content) as T;
     } catch (err) {
-      console.warn(`[LocalStorage] Erro ao ler ${filename}:`, err);
-      return defaultValue;
+      throw new Error(
+        `[LocalStorage] Não foi possível ler ${filename}: ${
+          err instanceof Error ? err.message : String(err)
+        }`
+      );
     }
   }
 
   public writeDataJson<T>(filename: string, data: T): void {
     const filePath = path.join(DATA_DIR, filename);
+    const tempPath = path.join(DATA_DIR, `.${filename}.${randomUUID()}.tmp`);
     try {
-      fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
+      fs.writeFileSync(tempPath, JSON.stringify(data, null, 2), 'utf-8');
+      fs.renameSync(tempPath, filePath);
     } catch (err) {
-      console.error(`[LocalStorage] Erro ao gravar ${filename}:`, err);
+      try {
+        if (fs.existsSync(tempPath)) fs.unlinkSync(tempPath);
+      } catch {
+        // Keep the original persistence error as the reported failure.
+      }
+      throw new Error(
+        `[LocalStorage] Não foi possível persistir ${filename}: ${
+          err instanceof Error ? err.message : String(err)
+        }`
+      );
     }
   }
 }

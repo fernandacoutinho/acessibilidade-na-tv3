@@ -22,6 +22,7 @@ const requirements = [
     'python',
     'requirements.txt'
   ),
+  path.join(rootDir, 'src', 'plugins', 'piper-tts', 'requirements.txt'),
 ];
 
 function run(command, args) {

@@ -192,7 +192,7 @@ export default function ContentPage() {
     }, [contentId]);
 
     useEffect(() => {
-        if (!content?.projectId) {
+        if (!content?.videoUrl) {
             setResourceSnapshot({
                 contentId,
                 resources: legacyResources(content),
@@ -251,7 +251,7 @@ export default function ContentPage() {
             });
 
         return () => controller.abort();
-    }, [content, contentId, content?.ccUrl, content?.projectId]);
+    }, [content, contentId, content?.ccUrl, content?.videoUrl]);
 
     useEffect(() => {
         const video = videoRef.current;
@@ -306,7 +306,7 @@ export default function ContentPage() {
 
     const startGeneration = useCallback(async (resource) => {
         if (
-            !content?.projectId ||
+            !content?.videoUrl ||
             startingResource ||
             (generationRequest && generationRequest.status !== "failed")
         ) return;

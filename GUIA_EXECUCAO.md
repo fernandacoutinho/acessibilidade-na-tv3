@@ -81,6 +81,18 @@ configurada em `APP_PASSPHRASE`. O player nas rotas `/tv3` e `/conteudo/:content
 para obter recursos de acessibilidade e solicitar geração de CC e AD. A geração automática de CWI
 não está disponível.
 
+## Persistência dos recursos gerados
+
+Ao iniciar, o backend registra os conteúdos do catálogo com vídeo em `storage/`, incluindo os assets
+estáticos de CC/CWI declarados no catálogo. Essa inicialização é idempotente. Roteiros, legendas e
+áudios gerados também são gravados em `storage/` e permanecem disponíveis após reiniciar o backend
+na mesma máquina.
+
+`storage/` não é versionada. Um clone novo recria os projetos e assets-base, mas não recebe os
+resultados que foram gerados em outra máquina. Para compartilhar gerações entre máquinas, use uma
+instância comum do backend com armazenamento persistente; cada clone com seu próprio backend mantém
+seus resultados localmente.
+
 ## Pastas locais
 
 `storage/`, `uploads/`, `outputs/`, `.venv/` e `.venv-chatterbox/` são gerados localmente e não devem
